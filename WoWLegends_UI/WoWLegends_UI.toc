@@ -1,0 +1,31 @@
+## Interface: 30300
+## Title: |cffffc94dWoW Legends|r UI
+## Notes: The UI for a WoW Legends realm's own features, in one window: Home, Most Wanted (your bounty and the clerk's shop), your nemesis and the bots who know you, the Events (Battlefront, Town Raid, World PvP), Hardcore and the Mak'gora, your Companion, your Warband Camp, Find a Group, your Deeds and the world map markers.
+## Author: WoW Legends
+## Version: 0.10.0
+## SavedVariables: WoWLegendsUI_DB
+## DefaultState: enabled
+
+Core.lua
+Window.lua
+Toast.lua
+MainFrame.lua
+TownRaid.lua
+CapitalBar.lua
+Battlefront.lua
+WorldMap.lua
+MostWanted.lua
+TownRaidWarning.lua
+Bounty.lua
+BountyShop.lua
+Nemesis.lua
+WhoKnows.lua
+Next.lua
+Pages.lua
+Hardcore.lua
+Companion.lua
+Camp.lua
+Lfg.lua
+Deeds.lua
+DkSkip.lua
+Launcher.lua
