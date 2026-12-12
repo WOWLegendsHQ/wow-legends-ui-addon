@@ -17,7 +17,7 @@ The in-game window, event bars and map markers for the features that only a **[W
 
 ## What it looks like
 
-*Taken in game. The window and the bars are enlarged here so you can read them.*
+*Taken in game, with the window and the bars scaled up so you can read them.*
 
 ### Town raids
 
