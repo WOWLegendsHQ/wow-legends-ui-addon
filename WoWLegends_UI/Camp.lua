@@ -213,9 +213,9 @@ local function draw()
     local cd = C.CooldownLeft()
     if has then
         sTitle:SetText("Your camp" .. c(GREY, "  -  ") .. c(WHITE, s.zone ~= "" and s.zone or "?"))
-        -- maxProps 0 = WarbandCamp.MaxProps 0 = no limit
-        local sub = s.maxProps > 0 and (c(GOLD, s.props) .. c(GREY, " of ") .. s.maxProps .. c(GREY, " things put up   -   "))
-            or (c(GOLD, s.props) .. c(GREY, (s.props == 1 and " thing" or " things") .. " put up   -   "))
+        -- props counts the staff too, maxProps limits the props only (0 = no limit)
+        local sub = c(GOLD, s.props) .. c(GREY, (s.props == 1 and " thing" or " things") .. " put up   -   ")
+            .. (s.maxProps > 0 and c(GREY, "up to " .. s.maxProps .. " props   -   ") or "")
             .. (s.inCamp and c(GREEN, "you are in your camp") or c(GREY, "you are away from it"))
         sSub:SetText(sub)
     else
