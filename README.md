@@ -9,7 +9,7 @@ The in-game window, event bars and map markers for the features that only a **[W
 
 > **Made for the [WoW Legends](https://wow-legends.eu/) repack** — a free, self-hosted Wrath of the Lich King (3.3.5a) world with AI-driven bots. Get the server and client at **[wow-legends.eu](https://wow-legends.eu/)**.
 
-> **Needs WoW Legends v1.9.0.** Most of these features are new in v1.9.0, the latest version of the repack, which you get through the WoW Legends App. The community version gets it later. On an older realm the addon still loads and breaks nothing: a section says *"This realm doesn't support this section yet."*
+> **Needs WoW Legends v1.9.0** (out 13 December 2026, 17:00 UTC). Most of these features are new in that version of the repack, which you get through the WoW Legends App. The community version gets it later. On an older realm the addon still loads and breaks nothing: a section says *"This realm doesn't support this section yet."*
 
 ### ⬇ [Download the latest release](https://github.com/WOWLegendsHQ/wow-legends-ui-addon/releases/latest/download/WoWLegends_UI.zip)
 
