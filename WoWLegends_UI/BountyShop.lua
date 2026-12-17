@@ -12,6 +12,8 @@
 --   B key arg name     (always 4 fields; name empty when none)
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF, TS, G = WLUI.T, WLUI.TF, WLUI.CF, WLUI.TS, WLUI.G
 local B = WLUI.Bounty
 
 local S = {}
@@ -26,10 +28,10 @@ local GOLD, GREY, WHITE, RED, GREEN = "ffd100", "a8a8a8", "ffffff", "ff6a5a", "6
 local function c(hex, text) return "|cff" .. hex .. tostring(text) .. "|r" end
 
 local SERVICE = {
-    smoke = "Smoke",
-    bribe = "Bribe",
-    guard = "Bodyguard",
-    hitman = "Hitman",
+    smoke = T("Smoke"),
+    bribe = T("Bribe"),
+    guard = T("Bodyguard"),
+    hitman = T("Hitman"),
 }
 
 S.data = nil               -- { items = {}, services = {}, armory = bool }
@@ -65,7 +67,7 @@ function B.OnShopLine(f)
 end
 
 -- ── The window ──────────────────────────────────────────────────────────────
-local win = WLUI:Window("WLUI_BountyShop", W, H, "Bounty clerk", "bountyShopPos")
+local win = WLUI:Window("WLUI_BountyShop", W, H, T("Bounty clerk"), "bountyShopPos")
 S.frame = win
 
 local money = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -89,8 +91,8 @@ empty:SetPoint("TOPLEFT", win, "TOPLEFT", 14, -60)
 empty:SetWidth(W - 28)
 empty:SetJustifyH("LEFT")
 
-local goodsHead = WLUI:Heading(child, "Goods")
-local svcHead = WLUI:Heading(child, "Services")
+local goodsHead = WLUI:Heading(child, T("Goods"))
+local svcHead = WLUI:Heading(child, T("Services"))
 for _, h in ipairs({ goodsHead, svcHead }) do h.line:SetWidth(CW - 14 - h:GetStringWidth()) end
 
 -- the name box for the hitman
@@ -99,7 +101,7 @@ nameRow:SetWidth(CW)
 nameRow:SetHeight(26)
 local nameLabel = nameRow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 nameLabel:SetPoint("LEFT", nameRow, "LEFT", 2, 0)
-nameLabel:SetText("Hunt whom?")
+nameLabel:SetText(T("Hunt whom?"))
 local nameBox = CreateFrame("EditBox", "WLUI_BountyShopName", nameRow, "InputBoxTemplate")
 nameBox:SetWidth(130)
 nameBox:SetHeight(20)
@@ -108,7 +110,7 @@ nameBox:SetAutoFocus(false)
 nameBox:SetMaxLetters(12)
 local nameHint = nameRow:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 nameHint:SetPoint("LEFT", nameBox, "RIGHT", 8, 0)
-nameHint:SetText("a character's name")
+nameHint:SetText(T("a character's name"))
 nameBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 nameBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 
@@ -121,6 +123,14 @@ end
 
 -- rows: an icon, a name, a second line, the cost, a Buy button
 local rows = {}
+-- the name ends before the price; a name too long for that gets the small font
+local function fitName(r, left)
+    local room = CW - left - 62 - 8 - math.ceil(r.cost:GetStringWidth())
+    r.name:SetFontObject(GameFontHighlight)
+    r.name:SetWidth(0)
+    if r.name:GetStringWidth() > room then r.name:SetFontObject(GameFontHighlightSmall) end
+    r.name:SetWidth(room)
+end
 local function row(i)
     local r = rows[i]
     if r then return r end
@@ -155,7 +165,7 @@ local function row(i)
     r.buy:SetWidth(54)
     r.buy:SetHeight(20)
     r.buy:SetPoint("TOPRIGHT", r, "TOPRIGHT", -2, -2)
-    r.buy:SetText("Buy")
+    r.buy:SetText(T("Buy"))
     if r.buy.SetMotionScriptsWhileDisabled then r.buy:SetMotionScriptsWhileDisabled(true) end
     r.buy:SetScript("OnEnter", function(self)
         local p = self:GetParent()
@@ -179,8 +189,8 @@ end
 
 StaticPopupDialogs["WLUI_BOUNTY_PAY"] = {
     text = "%s",
-    button1 = YES or "Yes",
-    button2 = NO or "No",
+    button1 = G(YES, "Yes"),
+    button2 = G(NO, "No"),
     OnAccept = function(self) local a = self.data; if a then send(a.key, a.arg, a.name) end end,
     timeout = 0, whileDead = 1, hideOnEscape = 1, preferredIndex = 3,
 }
@@ -192,7 +202,7 @@ end
 
 local function costText(n, unit)
     if unit == "gold" then return WLUI.Num(n) .. "|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t" end
-    return WLUI.Num(n) .. c(GREY, n == 1 and " coin" or " coins")
+    return WLUI.Num(n) .. c(GREY, " " .. (n == 1 and T("coin") or T("coins")))
 end
 
 local function itemTip(id)
@@ -205,17 +215,17 @@ local missingItems = false
 local function render()
     local d, st = S.data, B.status
     local coins = st and st.coins or 0
-    money:SetText(c(GREY, "Bounty coins ") .. c(GOLD, WLUI.Num(coins)) .. c(GREY, "      Gold ")
+    money:SetText(CF(GREY, "Bounty coins %s", c(GOLD, WLUI.Num(coins))) .. c(GREY, "      " .. T("Gold") .. " ")
         .. WLUI.Num(math.floor(GetMoney() / 10000)) .. "|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t")
 
     if not d then
         scroll:Hide()
         if B.off then
-            empty:SetText("This realm has bounties switched off.")
+            empty:SetText(T("This realm has bounties switched off."))
         elseif B.shopAskedAt and GetTime() - B.shopAskedAt > 4 then
-            empty:SetText("This realm doesn't support the shop window yet. The clerk's own menu works as always.")
+            empty:SetText(T("This realm doesn't support the shop window yet. The clerk's own menu works as always."))
         else
-            empty:SetText("Asking the clerk...")
+            empty:SetText(T("Asking the clerk..."))
         end
         empty:Show()
         foot:SetText("")
@@ -238,7 +248,7 @@ local function render()
     end
     local function setBuy(r, blocked)
         r.blocked = blocked
-        if not atClerk and not blocked then r.blocked = "Stand by the bounty clerk to buy." end
+        if not atClerk and not blocked then r.blocked = T("Stand by the bounty clerk to buy.") end
         if r.blocked or locked then r.buy:Disable() else r.buy:Enable() end
     end
 
@@ -262,7 +272,7 @@ local function render()
             r.icon:Show()
             r.tip = itemTip(it.item)
             local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-            local label = iname or ("Item " .. it.item)
+            local label = iname or TF("Item %s", it.item)
             if color and color.hex then label = color.hex .. label .. "|r" end
             if it.count > 1 then label = label .. c(GREY, " x" .. it.count) end
             r.name:SetText(label)
@@ -270,7 +280,8 @@ local function render()
             r.name:SetPoint("TOPLEFT", r, "TOPLEFT", 32, -6)
             r.sub:SetText("")
             r.cost:SetText(costText(it.price, "coins"))
-            setBuy(r, coins < it.price and "Not enough coins." or nil)
+            fitName(r, 32)
+            setBuy(r, coins < it.price and T("Not enough coins.") or nil)
             local index = it.index
             r.buy:SetScript("OnClick", function() send("item", index, "") end)
             place(r, 28)
@@ -307,26 +318,27 @@ local function render()
         r.icon:Hide()
         r.tip = nil
         local label = SERVICE[v.key] or v.key
-        if v.key == "hitman" then label = label .. c(GREY, " · wanted level " .. v.level) end
+        if v.key == "hitman" then label = label .. c(GREY, " · " .. TF("wanted level %s", v.level)) end
         r.name:SetText(label)
         r.name:ClearAllPoints()
         r.name:SetPoint("TOPLEFT", r, "TOPLEFT", 4, -2)
-        local sub = c(GREY, v.note)
-        if v.whyNot ~= "" then sub = sub .. "\n" .. c(RED, v.whyNot) end
+        local sub = c(GREY, TS(v.note))
+        if v.whyNot ~= "" then sub = sub .. "\n" .. c(RED, TS(v.whyNot)) end
         r.sub:SetText(sub)
         r.cost:SetText(costText(v.cost, v.unit))
-        local blocked = v.whyNot ~= "" and v.whyNot or nil
+        fitName(r, 4)
+        local blocked = v.whyNot ~= "" and TS(v.whyNot) or nil
         if not blocked and v.key == "hitman" and not name then
-            blocked = "Type a character's name in the box first."
+            blocked = T("Type a character's name in the box first.")
         end
         setBuy(r, blocked)
         local key, level, cost = v.key, v.level, v.cost
         r.buy:SetScript("OnClick", function()
             local who = targetName()
             if key == "bribe" then
-                ask("Pay " .. WLUI.Num(cost) .. " gold for a bribe?", "bribe", 0, "")
+                ask(TF("Pay %s gold for a bribe?", WLUI.Num(cost)), "bribe", 0, "")
             elseif key == "hitman" and who then
-                ask("Pay " .. WLUI.Num(cost) .. " gold for a wanted level " .. level .. " hitman after " .. who .. "?", "hitman", level, who)
+                ask(TF("Pay %s gold for a wanted level %s hitman after %s?", WLUI.Num(cost), level, who), "hitman", level, who)
             elseif key ~= "hitman" then
                 send(key, 0, "")
             end
@@ -340,8 +352,8 @@ local function render()
     WLUI:FitScrollBar(scroll, child)
 
     local notes = {}
-    if not atClerk then notes[#notes + 1] = "You can buy only standing by the bounty clerk." end
-    if d.armory then notes[#notes + 1] = "Armory: ask the clerk." end
+    if not atClerk then notes[#notes + 1] = T("You can buy only standing by the bounty clerk.") end
+    if d.armory then notes[#notes + 1] = T("Armory: ask the clerk.") end
     foot:SetText(table.concat(notes, "   "))
 end
 S.Render = render
@@ -442,3 +454,5 @@ function S.Fake(nearClerk)
     atClerk = nearClerk and true or false
     if not win:IsShown() then win:Show() else render() end
 end
+
+end)

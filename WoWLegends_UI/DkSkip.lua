@@ -10,25 +10,27 @@
 -- Test without the server:  /wldk test
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF = WLUI.T, WLUI.TF
 
 local D = {}
 WLUI.DkSkip = D
 
 local PREFIX = "WLDK"
-local QUALITY = { [2] = "green", [3] = "blue", [4] = "epic" }
+local QUALITY = { [2] = T("green gear"), [3] = T("blue gear"), [4] = T("epic gear") }
 
 local function charKey() return (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "") end
 
 function D.Text(level, quality)
-    local gear = QUALITY[quality] and (QUALITY[quality] .. " gear") or "your starting gear"
-    return "Skip the Ebon Hold chain?\n\nYour Death Knight leaves Acherus at level " .. level .. " with " .. gear
-        .. ", Runeforging, the Deathcharger and Death Gate, and arrives before your faction's leader."
-        .. "\n\nThis cannot be undone."
+    local gear = QUALITY[quality] or T("your starting gear")
+    return T("Skip the Ebon Hold chain?") .. "\n\n" .. TF("Your Death Knight leaves Acherus at level %s with %s, Runeforging, "
+        .. "the Deathcharger and Death Gate, and arrives before your faction's leader.", level, gear)
+        .. "\n\n" .. T("This cannot be undone.")
 end
 
 StaticPopupDialogs["WLUI_DKSKIP"] = {
     text = "%s",
-    button1 = "Skip it", button2 = "Not now", button3 = "Never",
+    button1 = T("Skip it"), button2 = T("Not now"), button3 = T("Never"),
     OnAccept = function()
         WLUI:Command(".dkskip")
         WLUI:After(1.5, function() WLUI:Command(".dkskip confirm") end)
@@ -38,7 +40,7 @@ StaticPopupDialogs["WLUI_DKSKIP"] = {
             WLUI.db.dkskipNever = WLUI.db.dkskipNever or {}
             WLUI.db.dkskipNever[charKey()] = true
         end
-        WLUI:Print("The skip won't be offered again for this character. You can still type .dkskip.")
+        WLUI:Print(T("The skip won't be offered again for this character. You can still type .dkskip."))
     end,
     timeout = 0, whileDead = 1, hideOnEscape = 1, showAlert = 1,
 }
@@ -62,3 +64,5 @@ SlashCmdList["WLDK"] = function(msg)
         WLUI:Print("/wldk test   (the Death Knight skip popup, as the realm would offer it)")
     end
 end
+
+end)

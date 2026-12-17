@@ -13,6 +13,8 @@
 -- Move it: Shift-drag.  /wltr reset puts it back.
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF = WLUI.T, WLUI.TF, WLUI.CF
 
 local PREFIX = "WLTR"
 local STALE_AFTER = 15     -- seconds without an S before the bar hides
@@ -118,9 +120,9 @@ local s = {}   -- the siege currently shown
 local function c(hex, text) return "|cff" .. hex .. text .. "|r" end
 
 local function stageName(stage)
-    if stage == 1 then return "Barricades" end
-    if stage == 2 then return "Inside the town" end
-    return "Stage " .. tostring(stage or "?")
+    if stage == 1 then return T("Barricades") end
+    if stage == 2 then return T("Inside the town") end
+    return TF("Stage %s", tostring(stage or "?"))
 end
 
 local function clockText(secs)
@@ -142,20 +144,20 @@ local function drawStats()
     end
     local parts = {}
     if s.stage == 1 then
-        parts[#parts + 1] = c(GREY, "Barricades") .. " " .. s.barrUp .. "/" .. s.barrTotal
+        parts[#parts + 1] = c(GREY, T("Barricades")) .. " " .. s.barrUp .. "/" .. s.barrTotal
     end
-    local raiders = side("Raiders", s.raidAlive, s.raidTotal, s.role == "A")
+    local raiders = side(T("Raiders"), s.raidAlive, s.raidTotal, s.role == "A")
     -- Defenders see when the town holds by numbers: raiders standing <= holdAt
     -- for ~30 s (stage 2, real defenders only; the server sends 0 otherwise).
     if s.role == "D" and s.holdAt > 0 then
         local holding = s.raidAlive <= s.holdAt
-        raiders = raiders .. c(GREY, " · hold at ") .. c(holding and MINE or WHITE, s.holdAt)
+        raiders = raiders .. c(GREY, " · ") .. CF(GREY, "hold at %s", c(holding and MINE or WHITE, s.holdAt))
         if s.reserve > 0 then
-            raiders = raiders .. c(GREY, " · reserve ") .. s.reserve
+            raiders = raiders .. c(GREY, " · ") .. CF(GREY, "reserve %s", c(WHITE, s.reserve))
         end
     end
     parts[#parts + 1] = raiders
-    parts[#parts + 1] = side("Defenders", s.defAlive, s.defTotal, s.role == "D")
+    parts[#parts + 1] = side(T("Defenders"), s.defAlive, s.defTotal, s.role == "D")
     stats:SetText(table.concat(parts, "      "))
 end
 
@@ -191,9 +193,9 @@ local function drawControl()
     ctrl:SetStatusBarColor(town.rgb[1], town.rgb[2], town.rgb[3], 0.9)
     ctrlBack:SetVertexColor(raid.rgb[1], raid.rgb[2], raid.rgb[3], 0.55)
     ctrl:SetValue(s.control)
-    ctrlText:SetText("Town " .. s.control .. "% · Raiders " .. (100 - s.control) .. "%")
-    ctrlDef:SetText(c(town.hex, (s.zoneDef == 1 and "Defender " or "Defenders ") .. s.zoneDef) .. " " .. logo(town))
-    ctrlAtt:SetText(logo(raid) .. " " .. c(raid.hex, s.zoneAtt .. (s.zoneAtt == 1 and " Raider" or " Raiders")))
+    ctrlText:SetText(TF("Town %s · Raiders %s", s.control .. "%", (100 - s.control) .. "%"))
+    ctrlDef:SetText(c(town.hex, TF(s.zoneDef == 1 and "Defender %s" or "Defenders %s", s.zoneDef)) .. " " .. logo(town))
+    ctrlAtt:SetText(logo(raid) .. " " .. c(raid.hex, TF(s.zoneAtt == 1 and "%s Raider" or "%s Raiders", s.zoneAtt)))
     ctrl:Show()
     bar:SetHeight(64)
     timeBar:SetPoint("TOP", ctrl, "BOTTOM", 0, -6)
@@ -250,19 +252,19 @@ local function onEnd(f)
     local town, result = f[2] or s.town or "?", f[3]
     local text
     if result == "R" then
-        text = "Raiders took " .. town
+        text = TF("Raiders took %s", town)
     elseif result == "H" then
-        text = town .. " held"
+        text = TF("%s held", town)
     else
-        text = "Siege of " .. town .. " stopped"
+        text = TF("Siege of %s stopped", town)
     end
 
     local won = (result == "R" and s.role == "A") or (result == "H" and s.role == "D")
     local lost = (result == "R" and s.role == "D") or (result == "H" and s.role == "A")
     if won then
-        text = c(MINE, "Victory") .. c(GREY, "  ·  ") .. c(GOLD, text)
+        text = c(MINE, T("Victory")) .. c(GREY, "  ·  ") .. c(GOLD, text)
     elseif lost then
-        text = c(THEIRS, "Defeat") .. c(GREY, "  ·  ") .. c(GOLD, text)
+        text = c(THEIRS, T("Defeat")) .. c(GREY, "  ·  ") .. c(GOLD, text)
     else
         text = c(GOLD, text)
     end
@@ -364,8 +366,10 @@ SlashCmdList["WLTOWNRAID"] = function(msg)
     elseif cmd == "reset" then
         WLUI.db.townRaidPos = nil
         placeBar()
-        WLUI:Print("Town Raid bar back at the top.")
+        WLUI:Print(T("Town Raid bar back at the top."))
     else
         WLUI:Print("/wltr test [A|D] [stall]  ·  /wltr net  ·  /wltr raw S;Town;1;300;3;5;18;24;12;20;A;900  ·  /wltr stop  ·  /wltr reset")
     end
 end
+
+end)

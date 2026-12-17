@@ -5,6 +5,8 @@
 -- /wlui button brings it back.
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, G = WLUI.T, WLUI.G
 
 local RADIUS = 80
 local DEFAULT_ANGLE = 200      -- degrees; lower left of the minimap, away from Blizzard's buttons
@@ -75,14 +77,14 @@ local function menu()
         m[#m + 1] = { text = Main.Label(key), notCheckable = true, func = function() Main.Open(key) end }
     end
     for _, item in ipairs(WLUI.menuExtra or {}) do m[#m + 1] = item end
-    m[#m + 1] = { text = "World map", notCheckable = true, func = function() ToggleFrame(WorldMapFrame) end }
-    m[#m + 1] = { text = "Hide this button (/wlui button shows it)", notCheckable = true,
+    m[#m + 1] = { text = T("World map"), notCheckable = true, func = function() ToggleFrame(WorldMapFrame) end }
+    m[#m + 1] = { text = T("Hide this button (/wlui button shows it)"), notCheckable = true,
         func = function()
             if WLUI.db then WLUI.db.launcherHidden = true end
             b:Hide()
-            WLUI:Print("Minimap button hidden. /wlui button shows it again; /wlui opens the window.")
+            WLUI:Print(T("Minimap button hidden. /wlui button shows it again; /wlui opens the window."))
         end }
-    m[#m + 1] = { text = CLOSE or "Close", notCheckable = true, func = function() CloseDropDownMenus() end }
+    m[#m + 1] = { text = G(CLOSE, "Close"), notCheckable = true, func = function() CloseDropDownMenus() end }
     return m
 end
 
@@ -99,9 +101,9 @@ end)
 b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("WoW Legends", 1, 0.82, 0)
-    GameTooltip:AddLine("Click: the WoW Legends window", 1, 1, 1)
-    GameTooltip:AddLine("Right-click: go straight to a section", 1, 1, 1)
-    GameTooltip:AddLine("Drag to move round the minimap.", 0.7, 0.7, 0.7)
+    GameTooltip:AddLine(T("Click: the WoW Legends window"), 1, 1, 1)
+    GameTooltip:AddLine(T("Right-click: go straight to a section"), 1, 1, 1)
+    GameTooltip:AddLine(T("Drag to move round the minimap."), 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
 b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -111,6 +113,8 @@ if WLUI.Main then
     WLUI.Main.ShowButton = function()
         if WLUI.db then WLUI.db.launcherHidden = false end
         refresh()
-        WLUI:Print("Minimap button shown. Click: the WoW Legends window. Right-click: a section.")
+        WLUI:Print(T("Minimap button shown. Click: the WoW Legends window. Right-click: a section."))
     end
 end
+
+end)

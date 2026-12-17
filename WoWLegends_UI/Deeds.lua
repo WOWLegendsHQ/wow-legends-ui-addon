@@ -8,6 +8,8 @@
 -- Test without the server:  /wldeeds test [none|off]
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, TS = WLUI.T, WLUI.TF, WLUI.TS
 local Main = WLUI.Main
 local c, GOLD, GREY, WHITE = Main.C, Main.GOLD, Main.GREY, Main.WHITE
 local PAD, TW = Main.PAD, Main.TW
@@ -53,14 +55,14 @@ end)
 -- ════════════════════════════════════════════════════════════════════════════
 -- The section
 -- ════════════════════════════════════════════════════════════════════════════
-local page = Main.Page("deeds", { label = "Deeds", icon = "INV_Drink_05", order = 10, dark = true })
+local page = Main.Page("deeds", { label = T("Deeds"), icon = "INV_Drink_05", order = 10, dark = true })
 local flow = Main.Flow(page)
 
 local title = Main.Text(page, "GameFontNormalLarge")
-title:SetText("What the innkeepers heard")
+title:SetText(T("What the innkeepers heard"))
 local intro = Main.Text(page)
-intro:SetText(c(GREY, "The innkeepers of Stormwind, Orgrimmar and Dalaran keep up with what you do, and greet you "
-    .. "with your latest deed when you walk in."))
+intro:SetText(c(GREY, T("The innkeepers of Stormwind, Orgrimmar and Dalaran keep up with what you do, and greet you "
+    .. "with your latest deed when you walk in.")))
 local note = Main.Text(page, "GameFontDisable")
 local ROWS = 14
 local rows = {}
@@ -91,12 +93,12 @@ local function draw()
     more:Hide()
     local list = E.list
     if not list then
-        note:SetText(E.off and "The innkeepers are switched off on this realm." or Main.Waiting(E.askedAt, E.at) or "")
+        note:SetText(E.off and T("The innkeepers are switched off on this realm.") or Main.Waiting(E.askedAt, E.at) or "")
         flow.Put(note, 0)
         return
     end
     if #list == 0 then
-        note:SetText("Nothing yet. Kill a boss, find an epic, reach a new level - word gets around.")
+        note:SetText(T("Nothing yet. Kill a boss, find an epic, reach a new level - word gets around."))
         flow.Put(note, 0)
         return
     end
@@ -106,13 +108,13 @@ local function draw()
         local d = list[i]
         if d then
             r.icon:SetTexture(E.Icon(d.kind))
-            r.text:SetText(c(WHITE, d.text))
+            r.text:SetText(c(WHITE, TS(d.text)))
             r.ago:SetText(WLUI.Ago(now - d.at))
             flow.Put(r, 2)
         end
     end
     if #list > ROWS then
-        more:SetText("And " .. (#list - ROWS) .. " older.")
+        more:SetText(TF("And %s older.", #list - ROWS))
         flow.Put(more, 0)
     end
 end
@@ -153,3 +155,5 @@ SlashCmdList["WLDEEDS"] = function(msg)
     end
     Main.Open("deeds")
 end
+
+end)

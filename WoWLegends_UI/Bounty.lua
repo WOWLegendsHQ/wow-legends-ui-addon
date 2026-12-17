@@ -17,6 +17,8 @@
 -- Test without the server:  /wlbounty test   /wlbounty hunt [hitman]
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF = WLUI.T, WLUI.TF, WLUI.CF
 
 local B = {}
 WLUI.Bounty = B
@@ -79,15 +81,15 @@ function B.AskShop() want.L = true; pump:Show() end
 
 -- ── Words ───────────────────────────────────────────────────────────────────
 -- only the hunters the realm may show; any other kind reads "Bounty hunter"
-local KIND = { hunter = "Bounty hunter", hitman = "Hitman" }
+local KIND = { hunter = T("Bounty hunter"), hitman = T("Hitman") }
 local RESULT = {
-    V = { "You slew the hunter", GREEN },
-    K = { "The hunter got you - your bounty is gone", RED },
-    X = { "You got away", GREEN },
-    S = { "The smoke hid you", GREEN },
-    C = { "The trail went cold", GREY },
+    V = { T("You slew the hunter"), GREEN },
+    K = { T("The hunter got you - your bounty is gone"), RED },
+    X = { T("You got away"), GREEN },
+    S = { T("The smoke hid you"), GREEN },
+    C = { T("The trail went cold"), GREY },
 }
-function B.KindName(kind) return KIND[kind] or "Bounty hunter" end
+function B.KindName(kind) return KIND[kind] or T("Bounty hunter") end
 
 -- the bounty where a wanted level starts: wanted = floor(sqrt(bounty / 10))
 function B.LevelStart(w) return 10 * w * w end
@@ -154,11 +156,11 @@ local function drawHunt()
     if hunt.phase == "W" then
         local left = math.max(0, (hunt.arriveAt or 0) - GetTime())
         if hunt.waiting or left < 0.5 then
-            barTitle:SetText(c(RED, kind) .. c(GREY, "  ·  ") .. c(WHITE, "on your trail"))
+            barTitle:SetText(c(RED, kind) .. c(GREY, "  ·  ") .. c(WHITE, T("on your trail")))
         else
-            barTitle:SetText(c(RED, kind .. " in " .. math.ceil(left) .. " s"))
+            barTitle:SetText(c(RED, TF("%s in %s s", kind, math.ceil(left))))
         end
-        barStats:SetText(hunt.wanted and hunt.wanted > 0 and (c(GREY, "Wanted level ") .. hunt.wanted) or "")
+        barStats:SetText(hunt.wanted and hunt.wanted > 0 and CF(GREY, "Wanted level %s", c(WHITE, hunt.wanted)) or "")
         escape:Hide()
     elseif hunt.phase == "A" then
         local sep = c(GREY, "  ·  ")
@@ -171,16 +173,16 @@ local function drawHunt()
         barTitle:SetText(t)
         local parts = {}
         if (hunt.esc or 0) == 0 then
-            parts[#parts + 1] = c(WHITE, "Reach a town or inn.")
+            parts[#parts + 1] = c(WHITE, T("Reach a town or inn."))
             escape:Hide()
         else
             local away = hunt.yards > hunt.esc
-            parts[#parts + 1] = c(away and GREEN or WHITE, hunt.yards .. "/" .. hunt.esc .. " yd") .. c(GREY, " to escape")
+            parts[#parts + 1] = CF(GREY, "%s to escape", c(away and GREEN or WHITE, TF("%s yd", hunt.yards .. "/" .. hunt.esc)))
             escape:SetValue(math.min(1, hunt.yards / hunt.esc))
             escape:Show()
         end
         if (hunt.crew or 0) > 0 then
-            parts[#parts + 1] = c(GREY, "crew ") .. hunt.crew
+            parts[#parts + 1] = CF(GREY, "crew %s", c(WHITE, hunt.crew))
         end
         barStats:SetText(table.concat(parts, c(GREY, "  ·  ")))
     end
@@ -194,7 +196,7 @@ end
 local function onHunt(f)
     local phase = f[2]
     if phase == "E" then
-        local r = RESULT[f[4] or ""] or { "The hunt is over", GREY }
+        local r = RESULT[f[4] or ""] or { T("The hunt is over"), GREY }
         hunt = { phase = "E", ended = GetTime(), kind = f[3] }
         barTitle:SetText(c(r[2], r[1]))
         barStats:SetText("")
@@ -358,3 +360,5 @@ SlashCmdList["WLBOUNTY"] = function(msg)
         WLUI:Print("/wlbounty  ·  /wlbounty shop  ·  /wlbounty test  ·  /wlbounty hunt [hitman]  ·  /wlbounty stop  ·  /wlbounty reset")
     end
 end
+
+end)

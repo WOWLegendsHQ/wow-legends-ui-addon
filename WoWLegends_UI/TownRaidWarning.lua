@@ -11,6 +11,8 @@
 -- Test without the server:  /wlwarn test [D|A] [seconds]   /wlwarn off
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF = WLUI.T, WLUI.TF, WLUI.CF
 
 local PREFIX = "WLTR"
 local LINGER = 120          -- seconds after the strike time before it hides by itself
@@ -19,8 +21,8 @@ local FLAG_KEY = "raidwarn"
 local GOLD, GREY, WHITE, GREEN = "ffd100", "a8a8a8", "ffffff", "6cff6c"
 local function c(hex, text) return "|cff" .. hex .. tostring(text) .. "|r" end
 local FACTION = {
-    A = { name = "Alliance", hex = "5a9bff", icon = "Interface\\TargetingFrame\\UI-PVP-Alliance" },
-    H = { name = "Horde", hex = "ff5a50", icon = "Interface\\TargetingFrame\\UI-PVP-Horde" },
+    A = { name = T("Alliance"), hex = "5a9bff", icon = "Interface\\TargetingFrame\\UI-PVP-Alliance" },
+    H = { name = T("Horde"), hex = "ff5a50", icon = "Interface\\TargetingFrame\\UI-PVP-Horde" },
 }
 
 local f = CreateFrame("Frame", "WLUI_RaidWarning", UIParent)
@@ -52,7 +54,7 @@ mapBtn:SetHeight(14)
 mapBtn:SetPoint("TOP", line2, "BOTTOM", 0, -4)
 local mapText = mapBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 mapText:SetPoint("CENTER", mapBtn, "CENTER")
-mapText:SetText("Show on map")
+mapText:SetText(T("Show on map"))
 mapBtn:SetWidth(mapText:GetStringWidth() + 8)
 mapBtn:SetScript("OnEnter", function() mapText:SetTextColor(1, 1, 1) end)
 mapBtn:SetScript("OnLeave", function() mapText:SetTextColor(1, 0.82, 0) end)
@@ -87,12 +89,12 @@ local function draw()
     if w.cancelled then return end
     local att = FACTION[w.att] or FACTION.H
     local crest = "|T" .. att.icon .. ":20:20:0:0:64:64:0:40:0:40|t"
-    title:SetText(crest .. " " .. c(att.hex, att.name) .. c(WHITE, " marching on ") .. c(GOLD, w.town))
+    title:SetText(crest .. " " .. CF(WHITE, "%s marching on %s", c(att.hex, att.name), c(GOLD, w.town)))
     local left = (w.endAt or 0) - GetTime()
-    local when = left > 0.5 and (c(GREY, "Strikes in ") .. c(left < 60 and "ff5a50" or WHITE, WLUI.Clock(left)))
-        or c("ff5a50", "Striking now")
-    local band = c(GREY, "levels ") .. w.min .. "-" .. w.max
-    local side = w.role == "D" and c(GREEN, "your town - defend it") or c(GREEN, "your side attacks")
+    local when = left > 0.5 and CF(GREY, "Strikes in %s", c(left < 60 and "ff5a50" or WHITE, WLUI.Clock(left)))
+        or c("ff5a50", T("Striking now"))
+    local band = CF(GREY, "levels %s", c(WHITE, w.min .. "-" .. w.max))
+    local side = w.role == "D" and c(GREEN, T("your town - defend it")) or c(GREEN, T("your side attacks"))
     line2:SetText(when .. c(GREY, "  ·  ") .. band .. c(GREY, "  ·  ") .. side)
 end
 
@@ -111,8 +113,8 @@ mapBtn:SetScript("OnClick", function()
         secs = math.max(60, (w.endAt or 0) - GetTime() + LINGER),
         lines = function()
             local left = (w.endAt or 0) - GetTime()
-            return { "Town raid: the " .. att .. " attack",
-                     left > 0.5 and ("Strikes in " .. WLUI.Clock(left)) or "Striking now" }
+            return { TF("Town raid: the %s attack", att),
+                     left > 0.5 and TF("Strikes in %s", WLUI.Clock(left)) or T("Striking now") }
         end,
     })
 end)
@@ -139,7 +141,7 @@ end
 local function onCancel(m)
     if not w.town or (m[2] and m[2] ~= w.town) then return end
     w.cancelled = GetTime()
-    title:SetText(c(GOLD, w.town) .. c(GREY, "  ·  ") .. c(WHITE, "the attack never came"))
+    title:SetText(c(GOLD, w.town) .. c(GREY, "  ·  ") .. c(WHITE, T("the attack never came")))
     line2:SetText("")
     mapBtn:Hide()
     f:SetHeight(32)
@@ -196,3 +198,5 @@ SlashCmdList["WLWARN"] = function(msg)
         WLUI:Print("/wlwarn test [D|A] [seconds]  ·  /wlwarn off  ·  /wlwarn reset")
     end
 end
+
+end)

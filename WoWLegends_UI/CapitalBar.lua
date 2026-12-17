@@ -13,6 +13,8 @@
 -- Move it: Shift-drag.
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF = WLUI.T, WLUI.TF
 
 local PREFIX = "WLCB"
 local STALE_AFTER = 10
@@ -26,8 +28,8 @@ local function c(hex, text) return "|cff" .. hex .. tostring(text) .. "|r" end
 
 -- the same faction look as TownRaid.lua
 local FACTION = {
-    A = { name = "Alliance", rgb = { 0.2, 0.45, 1 }, hex = "5a9bff", icon = "Interface\\TargetingFrame\\UI-PVP-Alliance" },
-    H = { name = "Horde", rgb = { 0.85, 0.2, 0.15 }, hex = "ff5a50", icon = "Interface\\TargetingFrame\\UI-PVP-Horde" },
+    A = { name = T("Alliance"), rgb = { 0.2, 0.45, 1 }, hex = "5a9bff", icon = "Interface\\TargetingFrame\\UI-PVP-Alliance" },
+    H = { name = T("Horde"), rgb = { 0.85, 0.2, 0.15 }, hex = "ff5a50", icon = "Interface\\TargetingFrame\\UI-PVP-Horde" },
 }
 local OTHER = { A = "H", H = "A" }
 
@@ -138,14 +140,14 @@ local function paintSide(s, f, leader, pct, up, all, dead)
     s.name:SetText(c(f.hex, leader ~= "" and leader or f.name))
     s.target = pct
     if dead then
-        s.pct:SetText(c(GREY, "fallen"))
+        s.pct:SetText(c(GREY, T("fallen")))
         s.crest:SetDesaturated(true)
     else
         s.pct:SetText(pct .. "%")
         s.crest:SetDesaturated(false)
     end
     if all and all > 0 then
-        s.bots:SetText(c(f.hex, f.name) .. c(GREY, " bots ") .. up .. c(GREY, "/" .. all))
+        s.bots:SetText(c(f.hex, f.name) .. c(GREY, " " .. T("bots") .. " ") .. up .. c(GREY, "/" .. all))
     else
         s.bots:SetText("")
     end
@@ -178,7 +180,7 @@ end
 local function drawClock()
     if st.ended then return end
     if st.phase == "P" then
-        clock:SetText(c(GREY, "vs"))
+        clock:SetText(c(GREY, T("vs")))
         timeBar:SetValue(1)
         return
     end
@@ -220,9 +222,9 @@ local function onStatus(f)
     st.defName, st.attName = f[6] or "", f[8] or ""
     st.lastS = GetTime()
 
-    title:SetText(c(GOLD, "Battle for " .. city) .. c(GREY, "  ·  ")
-        .. c(GREY, st.phase == "P" and "the leaders speak" or "the battle") .. c(GREY, "  ·  ")
-        .. c(WHITE, st.role == "D" and "you defend" or "you attack"))
+    title:SetText(c(GOLD, TF("Battle for %s", city)) .. c(GREY, "  ·  ")
+        .. c(GREY, st.phase == "P" and T("the leaders speak") or T("the battle")) .. c(GREY, "  ·  ")
+        .. c(WHITE, st.role == "D" and T("you defend") or T("you attack")))
     local dPct, aPct = n[7] or 100, n[9] or 100
     paintSide(def, FACTION[st.defFaction], st.defName, dPct, n[10] or 0, n[11] or 0, dPct <= 0)
     paintSide(att, FACTION[st.attFaction], st.attName, aPct, n[12] or 0, n[13] or 0, aPct <= 0)
@@ -233,27 +235,27 @@ local function onStatus(f)
 end
 
 local HOW = {
-    king = function(s) return (s.defName ~= "" and s.defName or "The city's leader") .. " has fallen" end,
-    warchief = function(s) return (s.attName ~= "" and s.attName or "The attackers' leader") .. " has fallen" end,
-    time = function(s) return "Time ran out" end,
-    nobody = function(s) return "Nobody came to fight" end,
+    king = function(s) return TF("%s has fallen", s.defName ~= "" and s.defName or T("The city's leader")) end,
+    warchief = function(s) return TF("%s has fallen", s.attName ~= "" and s.attName or T("The attackers' leader")) end,
+    time = function(s) return T("Time ran out") end,
+    nobody = function(s) return T("Nobody came to fight") end,
 }
 
 local function onEnd(f)
     local city, winner, how = f[2] or st.city or "?", f[3], f[4] or ""
     local mine = myFaction()
     local holds = winner == (st.defFaction or "A")
-    local what = (HOW[how] and HOW[how](st) or "The battle is over")
-        .. c(GREY, "  ·  ") .. c(GOLD, holds and (city .. " holds") or (city .. " falls"))
+    local what = (HOW[how] and HOW[how](st) or T("The battle is over"))
+        .. c(GREY, "  ·  ") .. c(GOLD, TF(holds and "%s holds" or "%s falls", city))
     local text
     if how ~= "nobody" and mine and (winner == "A" or winner == "H") then
-        text = (winner == mine and c(MINE, "Victory") or c(THEIRS, "Defeat")) .. c(GREY, "  ·  ") .. c(WHITE, what)
+        text = (winner == mine and c(MINE, T("Victory")) or c(THEIRS, T("Defeat"))) .. c(GREY, "  ·  ") .. c(WHITE, what)
     else
         text = c(WHITE, what)
     end
     -- the fallen leader's bar empties; the result stays a few seconds
-    if how == "king" then def.target = 0; def.pct:SetText(c(GREY, "fallen")); def.crest:SetDesaturated(true) end
-    if how == "warchief" then att.target = 0; att.pct:SetText(c(GREY, "fallen")); att.crest:SetDesaturated(true) end
+    if how == "king" then def.target = 0; def.pct:SetText(c(GREY, T("fallen"))); def.crest:SetDesaturated(true) end
+    if how == "warchief" then att.target = 0; att.pct:SetText(c(GREY, T("fallen"))); att.crest:SetDesaturated(true) end
     st.ended = GetTime()
     title:SetText(text)
     clock:SetText("")
@@ -334,8 +336,10 @@ SlashCmdList["WLCB"] = function(msg)
     elseif cmd == "reset" then
         WLUI.db.capitalBarPos = nil
         placeBar()
-        WLUI:Print("Capital battle bar back at the top.")
+        WLUI:Print(T("Capital battle bar back at the top."))
     else
         WLUI:Print("/wlcb test [A|D] [warchief|time]  ·  /wlcb stop  ·  /wlcb reset")
     end
 end
+
+end)

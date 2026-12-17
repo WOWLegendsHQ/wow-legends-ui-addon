@@ -12,6 +12,8 @@
 -- Move it: Shift-drag.  /wlbf reset puts it back.
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF = WLUI.T, WLUI.TF
 
 local PREFIX = "WLBF"
 local STALE_AFTER = 10
@@ -21,8 +23,8 @@ local GOLD, GREY, WHITE, RED = "ffd100", "a8a8a8", "ffffff", "ff5a50"
 local MINE, THEIRS = "6cff6c", "ff7a6a"
 
 local FACTION = {
-    A = { name = "Alliance", rgb = { 0.2, 0.45, 1 }, hex = "5a9bff", icon = "Interface\\TargetingFrame\\UI-PVP-Alliance" },
-    H = { name = "Horde", rgb = { 0.85, 0.2, 0.15 }, hex = "ff5a50", icon = "Interface\\TargetingFrame\\UI-PVP-Horde" },
+    A = { name = T("Alliance"), rgb = { 0.2, 0.45, 1 }, hex = "5a9bff", icon = "Interface\\TargetingFrame\\UI-PVP-Alliance" },
+    H = { name = T("Horde"), rgb = { 0.85, 0.2, 0.15 }, hex = "ff5a50", icon = "Interface\\TargetingFrame\\UI-PVP-Horde" },
 }
 -- The target frame's PvP crests: the crest fills the top-left 40x40 of 64x64.
 local function logo(f) return "|T" .. f.icon .. ":20:20:0:0:64:64:0:40:0:40|t" end
@@ -136,7 +138,7 @@ end
 
 local function drawTitle()
     local sep = c(GREY, "  ·  ")
-    local text = c(GOLD, s.zone) .. sep .. c(GREY, "Battlefront")
+    local text = c(GOLD, s.zone) .. sep .. c(GREY, T("Battlefront"))
     if s.total and s.total > 0 then
         local left = math.max(0, s.endAt - GetTime())
         text = text .. sep .. c(left < 60 and RED or WHITE, clockText(left))
@@ -146,7 +148,7 @@ local function drawTitle()
     if s.winAt then
         local f = FACTION[s.holder]
         local secs = math.max(0, math.ceil(s.winAt - GetTime()))
-        winLine:SetText(c(f.hex, f.name .. " wins in " .. secs .. "s"))
+        winLine:SetText(c(f.hex, TF("%s wins in %s", f.name, secs .. "s")))
     else
         winLine:SetText("")
     end
@@ -155,9 +157,9 @@ end
 local function drawPoint()
     local a = s.pct
     ctrl:SetValue(a)
-    ctrlText:SetText("Alliance " .. a .. "% · Horde " .. (100 - a) .. "%")
-    onA:SetText(c(FACTION.A.hex, "Alliance " .. s.onA) .. " " .. logo(FACTION.A))
-    onH:SetText(logo(FACTION.H) .. " " .. c(FACTION.H.hex, s.onH .. " Horde"))
+    ctrlText:SetText(TF("Alliance %s · Horde %s", a .. "%", (100 - a) .. "%"))
+    onA:SetText(c(FACTION.A.hex, T("Alliance") .. " " .. s.onA) .. " " .. logo(FACTION.A))
+    onH:SetText(logo(FACTION.H) .. " " .. c(FACTION.H.hex, s.onH .. " " .. T("Horde")))
     ctrl:Show()
 end
 
@@ -221,16 +223,16 @@ local function onEnd(f)
     local side = s.side
     local text
     if FACTION[winner] then
-        text = FACTION[winner].name .. " won " .. zone
+        text = TF("%s won %s", FACTION[winner].name, zone)
         if side == winner then
-            text = c(MINE, "Victory") .. c(GREY, "  ·  ") .. c(GOLD, text)
+            text = c(MINE, T("Victory")) .. c(GREY, "  ·  ") .. c(GOLD, text)
         elseif FACTION[side] then
-            text = c(THEIRS, "Defeat") .. c(GREY, "  ·  ") .. c(GOLD, text)
+            text = c(THEIRS, T("Defeat")) .. c(GREY, "  ·  ") .. c(GOLD, text)
         else
             text = c(GOLD, text)
         end
     else
-        text = c(GOLD, "The battlefront in " .. zone .. " ended")
+        text = c(GOLD, TF("The battlefront in %s ended", zone))
     end
 
     s = { ended = GetTime(), zone = zone }
@@ -317,8 +319,10 @@ SlashCmdList["WLBATTLEFRONT"] = function(msg)
     elseif cmd == "reset" then
         WLUI.db.battlefrontPos = nil
         placeBar()
-        WLUI:Print("Battlefront bar back at the top.")
+        WLUI:Print(T("Battlefront bar back at the top."))
     else
         WLUI:Print("/wlbf test [A|H] [notime] [stall]  ·  /wlbf raw S;The Barrens;60;900;1800;3;2;-1;A  ·  /wlbf stop  ·  /wlbf reset")
     end
 end
+
+end)

@@ -11,6 +11,8 @@
 -- Test without the server:  /wlcamp test [none|away|off]
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF, TS = WLUI.T, WLUI.TF, WLUI.CF, WLUI.TS
 local Main = WLUI.Main
 local c, GOLD, GREY, WHITE, RED, GREEN = Main.C, Main.GOLD, Main.GREY, Main.WHITE, Main.RED, Main.GREEN
 local PAD, TW = Main.PAD, Main.TW
@@ -83,7 +85,7 @@ end
 -- ════════════════════════════════════════════════════════════════════════════
 -- The section
 -- ════════════════════════════════════════════════════════════════════════════
-local page = Main.Page("camp", { label = "Warband Camp", icon = "INV_Misc_Rune_01", order = 8, dark = true })
+local page = Main.Page("camp", { label = T("Warband Camp"), icon = "INV_Misc_Rune_01", order = 8, dark = true })
 
 local sTitle = Main.Text(page, "GameFontNormalLarge")
 local sSub = Main.Text(page)
@@ -91,17 +93,17 @@ local note = Main.Text(page, "GameFontDisable")
 
 local BTN_W = 92
 local actions = {
-    { "claim", "Claim here", ".camp claim", "Claim the ground you stand on as your account's camp." },
-    { "go", "Go there", ".camp go", "Travel to your camp." },
-    { "back", "Head back", ".camp back", "Return to where you were before you went to your camp." },
-    { "alts", "Gather alts", ".camp alts", "Your other characters gather at the camp. Stand in it first." },
-    { "leave", "Give it up", nil, "Give up your camp. This cannot be undone." },
+    { "claim", T("Claim here"), ".camp claim", T("Claim the ground you stand on as your account's camp.") },
+    { "go", T("Go there"), ".camp go", T("Travel to your camp.") },
+    { "back", T("Head back"), ".camp back", T("Return to where you were before you went to your camp.") },
+    { "alts", T("Gather alts"), ".camp alts", T("Your other characters gather at the camp. Stand in it first.") },
+    { "leave", T("Give it up"), nil, T("Give up your camp. This cannot be undone.") },
 }
 local actionBtn = {}
 for i, a in ipairs(actions) do
     local b = Main.Button(page, a[2], BTN_W, function()
         if a[1] == "leave" then
-            Main.Confirm("CAMP_LEAVE", "Give up your Warband Camp?\n\nEverything put up there goes with it. This cannot be undone.",
+            Main.Confirm("CAMP_LEAVE", T("Give up your Warband Camp?\n\nEverything put up there goes with it. This cannot be undone."),
                 function() command(".camp leave confirm") end)
         else
             command(a[3])
@@ -122,12 +124,13 @@ end
 local GRID_X, GRID_COLS, GRID_ROWS = PAD, 3, 6
 local CELL_W, CELL_H = 106, 22
 local PER_PAGE = GRID_COLS * GRID_ROWS
-local gridHead = Main.Heading(page, "Put up where you stand", GRID_COLS * (CELL_W + 4) + 4)
+local gridHead = Main.Heading(page, T("Put up where you stand"), GRID_COLS * (CELL_W + 4) + 4)
 local cells = {}
 for i = 1, PER_PAGE do
     local b = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     b:SetWidth(CELL_W)
     b:SetHeight(CELL_H - 2)
+    Main.FitButton(b)
     b:SetScript("OnClick", function(self)
         if self.key then command(".camp place " .. self.key) end
     end)
@@ -135,7 +138,7 @@ for i = 1, PER_PAGE do
         if not self.key then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(self.label or self.key, 1, 0.82, 0)
-        GameTooltip:AddLine(self.propKind == "staff" and "Someone to work at your camp." or "Put it up where you stand.", 1, 1, 1, true)
+        GameTooltip:AddLine(self.propKind == "staff" and T("Someone to work at your camp.") or T("Put it up where you stand."), 1, 1, 1, true)
         GameTooltip:AddLine(".camp place " .. self.key, 0.6, 0.6, 0.6)
         GameTooltip:Show()
     end)
@@ -159,7 +162,7 @@ for i = 1, VISIT_ROWS do
     r.text:SetPoint("LEFT", r, "LEFT", 2, 0)
     r.text:SetWidth(GRID_COLS * (CELL_W + 4) - 70)
     r.text:SetJustifyH("LEFT")
-    r.btn = Main.Button(r, "Visit", 60, function()
+    r.btn = Main.Button(r, T("Visit"), 60, function()
         if r.name then command(".camp visit " .. r.name) end
     end)
     r.btn:SetPoint("RIGHT", r, "RIGHT", 0, 0)
@@ -170,15 +173,15 @@ local visitNote = Main.Text(page, "GameFontDisableSmall", GRID_COLS * (CELL_W + 
 -- right: the nearest thing, and other camps
 local RX = PAD + GRID_COLS * (CELL_W + 4) + 14
 local RW = Main.PAGE_W - RX - PAD
-local nearHead = Main.Heading(page, "The nearest thing", RW)
+local nearHead = Main.Heading(page, T("The nearest thing"), RW)
 local nearBtn = {
-    Main.Button(page, "Turn left", RW, function() command(".camp rotate left") end),
-    Main.Button(page, "Turn right", RW, function() command(".camp rotate right") end),
-    Main.Button(page, "Face me", RW, function() command(".camp rotate face") end),
-    Main.Button(page, "Take it down", RW, function() command(".camp remove") end),
+    Main.Button(page, T("Turn left"), RW, function() command(".camp rotate left") end),
+    Main.Button(page, T("Turn right"), RW, function() command(".camp rotate right") end),
+    Main.Button(page, T("Face me"), RW, function() command(".camp rotate face") end),
+    Main.Button(page, T("Take it down"), RW, function() command(".camp remove") end),
 }
-local campsHead = Main.Heading(page, "Other camps", RW)
-local visitBtn = Main.Button(page, "Visit a camp", RW, function()
+local campsHead = Main.Heading(page, T("Other camps"), RW)
+local visitBtn = Main.Button(page, T("Visit a camp"), RW, function()
     visiting = not visiting
     if visiting then C.AskCamps() end
     C.Refresh()
@@ -201,9 +204,9 @@ local function draw()
     local s = C.status
     if not s then
         hideAll()
-        sTitle:SetText("Warband Camp")
+        sTitle:SetText(T("Warband Camp"))
         flow.Put(sTitle, 8)
-        note:SetText(C.off and "Warband Camp is switched off on this realm."
+        note:SetText(C.off and T("Warband Camp is switched off on this realm.")
             or Main.Waiting(C.askedAt, C.at) or "")
         flow.Put(note, 0)
         return
@@ -212,17 +215,17 @@ local function draw()
     local has = s.state == "camp"
     local cd = C.CooldownLeft()
     if has then
-        sTitle:SetText("Your camp" .. c(GREY, "  -  ") .. c(WHITE, s.zone ~= "" and s.zone or "?"))
+        sTitle:SetText(T("Your camp") .. c(GREY, "  -  ") .. c(WHITE, s.zone ~= "" and s.zone or "?"))
         -- props counts the staff too, maxProps limits the props only (0 = no limit)
-        local sub = c(GOLD, s.props) .. c(GREY, (s.props == 1 and " thing" or " things") .. " put up   -   ")
-            .. (s.maxProps > 0 and c(GREY, "up to " .. s.maxProps .. " props   -   ") or "")
-            .. (s.inCamp and c(GREEN, "you are in your camp") or c(GREY, "you are away from it"))
+        local sub = CF(GREY, s.props == 1 and "%s thing put up" or "%s things put up", c(GOLD, s.props)) .. c(GREY, "   -   ")
+            .. (s.maxProps > 0 and c(GREY, TF("up to %s props", s.maxProps) .. "   -   ") or "")
+            .. (s.inCamp and c(GREEN, T("you are in your camp")) or c(GREY, T("you are away from it")))
         sSub:SetText(sub)
     else
-        sTitle:SetText("No camp yet")
-        sSub:SetText(cd > 0 and (c(GREY, "You can claim a new camp in ") .. c(WHITE, WLUI.Clock(cd)))
-            or c(GREY, "A camp belongs to your account: every character you own shares it. "
-                .. "Stand somewhere you like and claim it."))
+        sTitle:SetText(T("No camp yet"))
+        sSub:SetText(cd > 0 and CF(GREY, "You can claim a new camp in %s", c(WHITE, WLUI.Clock(cd)))
+            or c(GREY, T("A camp belongs to your account: every character you own shares it. "
+                .. "Stand somewhere you like and claim it.")))
     end
     flow.Put(sTitle, 3)
     flow.Put(sSub, 10)
@@ -260,11 +263,11 @@ local function draw()
     campsHead:Show(); campsHead.line:Show()
     visitBtn:ClearAllPoints()
     visitBtn:SetPoint("TOPLEFT", page, "TOPLEFT", RX, ry - 20)
-    visitBtn:SetText(visiting and "Back to the list" or "Visit a camp")
+    visitBtn:SetText(visiting and T("Back to the list") or T("Visit a camp"))
     visitBtn:Show()
 
     -- left: the catalogue or the camps
-    gridHead:SetText(visiting and "Camps to visit" or "Put up where you stand")
+    gridHead:SetText(visiting and T("Camps to visit") or T("Put up where you stand"))
     gridHead:ClearAllPoints()
     gridHead:SetPoint("TOPLEFT", page, "TOPLEFT", GRID_X, top)
     gridHead:Show(); gridHead.line:Show()
@@ -277,7 +280,7 @@ local function draw()
             local o = list and list[i]
             if o then
                 r.name = o.name
-                local far = o.yards < 0 and "far away" or (WLUI.Num(o.yards) .. " yd")
+                local far = o.yards < 0 and T("far away") or TF("%s yd", WLUI.Num(o.yards))
                 r.text:SetText(c(WHITE, o.name) .. c(GREY, "  -  " .. (o.zone ~= "" and (o.zone .. ", ") or "") .. far))
                 r:ClearAllPoints()
                 r:SetPoint("TOPLEFT", page, "TOPLEFT", GRID_X, gy - (i - 1) * CELL_H)
@@ -289,9 +292,9 @@ local function draw()
             end
         end
         local n = list and #list or 0
-        visitNote:SetText(not list and "Asking the realm..."
-            or (n == 0 and "No other camps yet.")
-            or (n > VISIT_ROWS and ("The " .. VISIT_ROWS .. " nearest of " .. n .. ".") or "Nearest first."))
+        visitNote:SetText(not list and T("Asking the realm...")
+            or (n == 0 and T("No other camps yet."))
+            or (n > VISIT_ROWS and TF("The %s nearest of %s.", VISIT_ROWS, n) or T("Nearest first.")))
         visitNote:ClearAllPoints()
         visitNote:SetPoint("TOPLEFT", page, "TOPLEFT", GRID_X, gy - VISIT_ROWS * CELL_H - 4)
         visitNote:Show()
@@ -303,7 +306,7 @@ local function draw()
     if not cat then
         for _, b in ipairs(cells) do b:Hide() end
         prevBtn:Hide(); nextBtn:Hide()
-        pageText:SetText(c(GREY, "Asking the realm what you can put up..."))
+        pageText:SetText(c(GREY, T("Asking the realm what you can put up...")))
         pageText:ClearAllPoints()
         pageText:SetPoint("TOPLEFT", page, "TOPLEFT", GRID_X, gy)
         pageText:Show()
@@ -315,8 +318,8 @@ local function draw()
     for i, b in ipairs(cells) do
         local e = cat[(pageNo - 1) * PER_PAGE + i]
         if e then
-            b.key, b.label, b.propKind = e.key, e.label, e.kind
-            b:SetText(e.kind == "staff" and (e.label .. "*") or e.label)
+            b.key, b.label, b.propKind = e.key, TS(e.label), e.kind
+            b:SetText(e.kind == "staff" and (b.label .. "*") or b.label)
             local col, row = (i - 1) % GRID_COLS, math.floor((i - 1) / GRID_COLS)
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", page, "TOPLEFT", GRID_X + col * (CELL_W + 4), gy - row * CELL_H)
@@ -334,8 +337,8 @@ local function draw()
     nextBtn:SetPoint("LEFT", prevBtn, "RIGHT", 4, 0)
     pageText:ClearAllPoints()
     pageText:SetPoint("LEFT", nextBtn, "RIGHT", 8, 0)
-    pageText:SetText(c(GREY, pageNo .. " / " .. pages .. (placeOk and "   -   * = camp staff"
-        or "   -   stand in your camp to put things up")))
+    pageText:SetText(c(GREY, pageNo .. " / " .. pages .. "   -   "
+        .. (placeOk and T("* = camp staff") or T("stand in your camp to put things up"))))
     prevBtn:Show(); nextBtn:Show(); pageText:Show()
     enable(prevBtn, pageNo > 1)
     enable(nextBtn, pageNo < pages)
@@ -394,3 +397,5 @@ SlashCmdList["WLCAMP"] = function(msg)
     inject("OD", 3)
     Main.Open("camp")
 end
+
+end)

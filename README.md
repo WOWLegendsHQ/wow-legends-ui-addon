@@ -9,7 +9,7 @@ The in-game window, event bars and map markers for the features that only a **[W
 
 > **Made for the [WoW Legends](https://wow-legends.eu/) repack** — a free, self-hosted Wrath of the Lich King (3.3.5a) world with AI-driven bots. Get the server and client at **[wow-legends.eu](https://wow-legends.eu/)**.
 
-> **Needs WoW Legends v1.9.0** (out 13 December 2026, 17:00 UTC). Most of these features are new in that version of the repack, which you get through the WoW Legends App. The community version gets it later. On an older realm the addon still loads and breaks nothing: a section says *"This realm doesn't support this section yet."*
+> **Needs WoW Legends v1.9.0.** Most of these features are new in that version of the repack, which you get through the WoW Legends App. The community version gets it later. On an older realm the addon still loads and breaks nothing: a section says *"This realm doesn't support this section yet."*
 
 ### ⬇ [Download the latest release](https://github.com/WOWLegendsHQ/wow-legends-ui-addon/releases/latest/download/WoWLegends_UI.zip)
 
@@ -109,6 +109,15 @@ A feature that your realm has switched off says so in its section.
 | `/wlui` | Opens or closes the window |
 | `/wlui <section>` | Opens a section: `home`, `wanted`, `nemesis`, `events`, `hardcore`, `companion`, `camp`, `group`, `deeds`, `map` |
 | `/wlui button` | Shows the minimap button again after you hid it |
+| `/wlui lang <code>` | Changes the language, e.g. `/wlui lang deDE`; `/wlui lang auto` follows your game client |
+
+## Languages
+
+**English** and **German** are included. The addon follows your game client; the button at the top right of the Home section (or `/wlui lang deDE`) picks another one.
+
+Want it in your language? Copy [`Locales/enUS.lua`](WoWLegends_UI/Locales/enUS.lua), rename the copy (e.g. `frFR.lua`), translate the right-hand side and restart the game. Nothing else has to be changed, and whatever you leave out stays English. The steps are in [`Locales/README.txt`](WoWLegends_UI/Locales/README.txt). Send us your file and we ship it with your name.
+
+Commands stay English, and so do names and sentences that come from the realm itself and are not in the file.
 
 ---
 

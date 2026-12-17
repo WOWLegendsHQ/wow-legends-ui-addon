@@ -6,6 +6,8 @@
 -- WorldMap.lua's (WLUI.Map); this file never talks to the server itself.
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF = WLUI.T, WLUI.TF
 local Map = WLUI.Map
 if not Map then return end
 
@@ -138,7 +140,7 @@ UIDropDownMenu_Initialize(picker, function()
         info.checked = state.cont == value
         UIDropDownMenu_AddButton(info)
     end
-    add("All continents (" .. total .. ")", 0)
+    add(TF("All continents (%s)", total), 0)
     for i = 1, #CONT_IDS do
         add(continentName(i) .. " (" .. (per[i] or 0) .. ")", i)
     end
@@ -152,9 +154,9 @@ local function head(text, x, justify, width)
     fs:SetJustifyH(justify)
     fs:SetText(text)
 end
-head("Name", 32, "LEFT", 120)
-head("Zone", 156, "LEFT", 110)
-head("Level", 266, "RIGHT", 40)
+head(T("Name"), 32, "LEFT", 120)
+head(T("Zone"), 156, "LEFT", 110)
+head(T("Level"), 266, "RIGHT", 40)
 
 -- Rows
 local scroll = CreateFrame("ScrollFrame", "WLUI_MostWantedScroll", win, "FauxScrollFrameTemplate")
@@ -163,7 +165,7 @@ scroll:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -30, 8)
 
 local empty = win:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 empty:SetPoint("TOP", win, "TOP", 0, -120)
-empty:SetText("Nobody is wanted here right now.")
+empty:SetText(T("Nobody is wanted here right now."))
 
 local rows = {}
 for i = 1, ROWS do
@@ -213,7 +215,7 @@ local function drawRows()
         local r, m = rows[i], list[offset + i]
         r.m = m
         if m then
-            r.name:SetText(m.name .. " " .. (m.isBot and c(GREY, "Bot") or c(GREEN, "Player")))
+            r.name:SetText(m.name .. " " .. (m.isBot and c(GREY, T("Bot")) or c(GREEN, T("Player"))))
             r.zone:SetText(c(GREY, zoneName(m)))
             r.level:SetText(m.extra or "")
             if m.id == state.selected then r.sel:Show() else r.sel:Hide() end
@@ -242,8 +244,8 @@ refresh = function()
         return a.name < b.name
     end)
     state.list = list
-    title:SetText(c(RED, "Most wanted") .. c(GREY, "  " .. #list))
-    UIDropDownMenu_SetText(picker, state.cont == 0 and "All continents" or continentName(state.cont))
+    title:SetText(c(RED, T("Most wanted")) .. c(GREY, "  " .. #list))
+    UIDropDownMenu_SetText(picker, state.cont == 0 and T("All continents") or continentName(state.cont))
     drawRows()
 end
 
@@ -277,3 +279,5 @@ end
 Map.onAnswer = function()
     if win:IsShown() then refresh() end
 end
+
+end)

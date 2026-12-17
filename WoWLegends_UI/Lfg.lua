@@ -11,6 +11,8 @@
 -- Test without the server:  /wllfg test [off|ok|fail]
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF, TS = WLUI.T, WLUI.TF, WLUI.CF, WLUI.TS
 local Main = WLUI.Main
 local c, GOLD, GREY, WHITE, RED, GREEN = Main.C, Main.GOLD, Main.GREY, Main.WHITE, Main.RED, Main.GREEN
 local PAD, TW = Main.PAD, Main.TW
@@ -83,39 +85,37 @@ WLUI:RegisterPrefix(PREFIX, function(f, sender)
     end
 end)
 
-local function plural(n, one, many) return n .. " " .. (n == 1 and one or many) end
-
 function G.ResultLine()
     local r = G.result
     if not r then return nil end
-    if r.state == "asking" then return c(GREY, "Asking the realm...") end
+    if r.state == "asking" then return c(GREY, T("Asking the realm...")) end
     if r.state == "ok" then
         local parts = {}
-        if r.tanks > 0 then parts[#parts + 1] = plural(r.tanks, "tank", "tanks") end
-        if r.healers > 0 then parts[#parts + 1] = plural(r.healers, "healer", "healers") end
-        if r.dps > 0 then parts[#parts + 1] = plural(r.dps, "damage dealer", "damage dealers") end
-        if #parts == 0 then return c(GREEN, r.text ~= "" and r.text or "Your group is already full.") end
-        local s = table.concat(parts, ", "):gsub(", ([^,]*)$", " and %1")
-        return c(GREEN, "Added " .. s .. ".") .. (r.text ~= "" and c(GREY, " " .. r.text) or "")
+        if r.tanks > 0 then parts[#parts + 1] = TF(r.tanks == 1 and "%s tank" or "%s tanks", r.tanks) end
+        if r.healers > 0 then parts[#parts + 1] = TF(r.healers == 1 and "%s healer" or "%s healers", r.healers) end
+        if r.dps > 0 then parts[#parts + 1] = TF(r.dps == 1 and "%s damage dealer" or "%s damage dealers", r.dps) end
+        if #parts == 0 then return c(GREEN, r.text ~= "" and TS(r.text) or T("Your group is already full.")) end
+        local s = table.concat(parts, ", "):gsub(", ([^,]*)$", " " .. T("and") .. " %1")
+        return c(GREEN, TF("Added %s.", s)) .. (r.text ~= "" and c(GREY, " " .. TS(r.text)) or "")
     end
-    return c(r.state == "wait" and GOLD or RED, r.text ~= "" and r.text or "That didn't work.")
+    return c(r.state == "wait" and GOLD or RED, r.text ~= "" and TS(r.text) or T("That didn't work."))
 end
 
 -- ════════════════════════════════════════════════════════════════════════════
 -- The section
 -- ════════════════════════════════════════════════════════════════════════════
-local page = Main.Page("group", { label = "Find a Group", icon = "INV_Misc_GroupNeedMore", order = 9, dark = true })
+local page = Main.Page("group", { label = T("Find a Group"), icon = "INV_Misc_GroupNeedMore", order = 9, dark = true })
 local flow = Main.Flow(page)
 
 local title = Main.Text(page, "GameFontNormalLarge")
-title:SetText("Find a group")
+title:SetText(T("Find a group"))
 local intro = Main.Text(page)
-intro:SetText(c(GREY, "Free bots of your faction near your level fill the tanks, healers and damage dealers "
-    .. "your group is missing, get geared and come to you - or wait for you at the dungeon's entrance."))
+intro:SetText(c(GREY, T("Free bots of your faction near your level fill the tanks, healers and damage dealers "
+    .. "your group is missing, get geared and come to you - or wait for you at the dungeon's entrance.")))
 local note = Main.Text(page, "GameFontDisable")
 
 local sizeLabel = page:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-sizeLabel:SetText("Group size")
+sizeLabel:SetText(T("Group size"))
 local sizeBtns = {}
 for i, n in ipairs(SIZES) do
     local b = Main.Button(page, tostring(n), 44, function()
@@ -128,7 +128,7 @@ for i, n in ipairs(SIZES) do
     sizeBtns[i] = b
 end
 
-local whereHead = Main.Heading(page, "Where")
+local whereHead = Main.Heading(page, T("Where"))
 local ROWS, COLS = 6, 2
 local CELL_W = math.floor((TW - 6) / COLS)
 local rows = {}
@@ -159,7 +159,7 @@ local prevBtn = Main.Button(page, "<", 28, function() G.listPage = G.listPage - 
 local nextBtn = Main.Button(page, ">", 28, function() G.listPage = G.listPage + 1; G.Refresh() end)
 local pageText = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 
-local findBtn = Main.Button(page, "Find a group", 140, function() G.Find() end)
+local findBtn = Main.Button(page, T("Find a group"), 140, function() G.Find() end)
 local findNote = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 findNote:SetPoint("LEFT", findBtn, "RIGHT", 10, 0)
 local result = Main.Text(page)
@@ -179,11 +179,11 @@ local function draw()
     local s = G.status
     local waiting = Main.Waiting(G.askedAt, G.at)
     if s and not s.on then
-        note:SetText("Find a Group is switched off on this realm.")
+        note:SetText(T("Find a Group is switched off on this realm."))
         flow.Put(note, 0)
         return
     end
-    if not s and waiting == "Asking the realm..." then
+    if not s and waiting == T("Asking the realm...") then
         note:SetText(waiting)
         flow.Put(note, 0)
         return
@@ -196,7 +196,7 @@ local function draw()
     sizeLabel:Show()
     for i, b in ipairs(sizeBtns) do
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", page, "TOPLEFT", PAD + 80 + (i - 1) * 48, y)
+        b:SetPoint("TOPLEFT", page, "TOPLEFT", PAD + math.max(80, sizeLabel:GetStringWidth() + 12) + (i - 1) * 48, y)
         b:Show()
         if b.n == G.size then b:LockHighlight() else b:UnlockHighlight() end
     end
@@ -204,25 +204,25 @@ local function draw()
 
     if not s then
         -- an older realm: say how to type it
-        note:SetText("This realm has no Find a Group window yet. Type " .. c(WHITE, "$lfg " .. G.size .. " [dungeon]")
-            .. " in any chat instead - the button puts it in your chat box.")
+        note:SetText(TF("This realm has no Find a Group window yet. Type %s in any chat instead - the button puts it in your chat box.",
+            c(WHITE, "$lfg " .. G.size .. " [" .. T("dungeon") .. "]")))
         flow.Put(note, 10)
-        findBtn:SetText("Put it in my chat box")
         findBtn:SetWidth(170)
+        findBtn:SetText(T("Put it in my chat box"))
         flow.Put(findBtn, 0)
         findBtn:Enable()
         return
     end
-    findBtn:SetText("Find a group")
     findBtn:SetWidth(140)
+    findBtn:SetText(T("Find a group"))
 
     flow.Put(whereHead, 6)
-    local choices = { { name = nil, label = "Come to me" } }
+    local choices = { { name = nil, label = T("Come to me") } }
     local lvl = UnitLevel("player") or 0
     for _, d in ipairs(G.Choices(G.size)) do
         local near = lvl >= d.min - 2 and lvl <= d.max + 2
         local range = d.min == d.max and tostring(d.min) or (d.min .. "-" .. d.max)
-        choices[#choices + 1] = { name = d.name, label = (near and c(WHITE, d.name) or c(GREY, d.name)) .. c(GREY, "  " .. range) }
+        choices[#choices + 1] = { name = d.name, label = c(near and WHITE or GREY, TS(d.name)) .. c(GREY, "  " .. range) }
     end
     local per = ROWS * COLS
     local pages = math.max(1, math.ceil(#choices / per))
@@ -248,7 +248,7 @@ local function draw()
         nextBtn:SetPoint("LEFT", prevBtn, "RIGHT", 4, 0)
         pageText:ClearAllPoints()
         pageText:SetPoint("LEFT", nextBtn, "RIGHT", 8, 0)
-        pageText:SetText(c(GREY, G.listPage .. " / " .. pages .. "   -   white = near your level"))
+        pageText:SetText(c(GREY, G.listPage .. " / " .. pages .. "   -   " .. T("white = near your level")))
         prevBtn:Show(); nextBtn:Show(); pageText:Show()
         if G.listPage > 1 then prevBtn:Enable() else prevBtn:Disable() end
         if G.listPage < pages then nextBtn:Enable() else nextBtn:Disable() end
@@ -257,7 +257,7 @@ local function draw()
     if not G.list then
         pageText:ClearAllPoints()
         pageText:SetPoint("TOPLEFT", page, "TOPLEFT", PAD, flow.y)
-        pageText:SetText(c(GREY, "Asking the realm for its dungeons..."))
+        pageText:SetText(c(GREY, T("Asking the realm for its dungeons...")))
         pageText:Show()
         flow.y = flow.y - 18
     end
@@ -267,15 +267,15 @@ local function draw()
     local cd = G.CooldownLeft()
     if cd > 0 then
         findBtn:Disable()
-        findNote:SetText(c(GREY, "You can ask again in ") .. WLUI.Clock(cd))
+        findNote:SetText(CF(GREY, "You can ask again in %s", c(WHITE, WLUI.Clock(cd))))
     else
         findBtn:Enable()
         local band = ""
         local s2 = G.status
         if not G.where and s2 and s2.botMin and s2.botMax and s2.botMax > 0 then
-            band = c(GREY, "  -  bots level ") .. c(WHITE, s2.botMin == s2.botMax and tostring(s2.botMin) or (s2.botMin .. "-" .. s2.botMax))
+            band = c(GREY, "  -  ") .. CF(GREY, "bots level %s", c(WHITE, s2.botMin == s2.botMax and tostring(s2.botMin) or (s2.botMin .. "-" .. s2.botMax)))
         end
-        findNote:SetText(c(GREY, G.size .. " players") .. c(GREY, "  -  ") .. (G.where and c(WHITE, G.where) or c(WHITE, "come to me")) .. band)
+        findNote:SetText(c(GREY, TF("%s players", G.size)) .. c(GREY, "  -  ") .. c(WHITE, G.where and TS(G.where) or T("come to me")) .. band)
     end
     findNote:Show()
     local line = G.ResultLine()
@@ -334,3 +334,5 @@ SlashCmdList["WLLFG"] = function(msg)
     end
     Main.Open("group")
 end
+
+end)

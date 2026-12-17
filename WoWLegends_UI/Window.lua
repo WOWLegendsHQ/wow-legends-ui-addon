@@ -4,6 +4,7 @@
 -- the spot is remembered; Escape closes it. No other chrome.
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
 
 -- WLUI:Window(name, width, height, title, dbKey) -> frame
 -- frame.title, frame.Dock(anchorFrame) (beside a gossip), frame.Undock().
@@ -98,3 +99,5 @@ function WLUI:FitScrollBar(scroll, child)
     local need = (child:GetHeight() or 0) > (scroll:GetHeight() or 0) + 1
     if need then bar:Show() else bar:Hide(); scroll:SetVerticalScroll(0) end
 end
+
+end)

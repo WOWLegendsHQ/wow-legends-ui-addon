@@ -10,6 +10,8 @@
 -- Test without the server:  /wlcomp test [none|off|fail]
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF, TS = WLUI.T, WLUI.TF, WLUI.CF, WLUI.TS
 local Main = WLUI.Main
 local c, GOLD, GREY, WHITE, RED, GREEN = Main.C, Main.GOLD, Main.GREY, Main.WHITE, Main.RED, Main.GREEN
 local PAD, TW = Main.PAD, Main.TW
@@ -48,12 +50,12 @@ P.RACE_CLASSES = RACE_CLASSES
 
 -- The create line, or nil and why not. name: 2-12 letters, as the game allows.
 function P.CreateLine(race, class, name)
-    if not RACE_WORD[race] then return nil, "Choose a race." end
+    if not RACE_WORD[race] then return nil, T("Choose a race.") end
     local ok = false
     for _, k in ipairs(RACE_CLASSES[race] or {}) do if k == class then ok = true end end
-    if not ok then return nil, "Choose a class." end
+    if not ok then return nil, T("Choose a class.") end
     name = (name or ""):gsub("%s", "")
-    if #name < 2 or #name > 12 or name:find("[%d%p]") then return nil, "Type a name of 2 to 12 letters." end
+    if #name < 2 or #name > 12 or name:find("[%d%p]") then return nil, T("Type a name of 2 to 12 letters.") end
     return ".companion create " .. RACE_WORD[race] .. " " .. CLASS_WORD[class] .. " " .. name
 end
 
@@ -82,7 +84,7 @@ WLUI:RegisterPrefix(PREFIX, function(f, sender)
         pendingM = nil
         notify("memories")
     elseif t == "E" then
-        P.err = f[2] ~= "" and f[2] or "That didn't work."
+        P.err = f[2] ~= "" and f[2] or T("That didn't work.")
         notify("error")
     elseif t == "X" then
         P.off, P.data, P.at = true, nil, GetTime()
@@ -93,7 +95,7 @@ end)
 -- ════════════════════════════════════════════════════════════════════════════
 -- The section
 -- ════════════════════════════════════════════════════════════════════════════
-local page = Main.Page("companion", { label = "Companion", icon = "Ability_Hunter_BeastCall", order = 7, dark = true })
+local page = Main.Page("companion", { label = T("Companion"), icon = "Ability_Hunter_BeastCall", order = 7, dark = true })
 local flow = Main.Flow(page)
 
 local title = Main.Text(page, "GameFontNormalLarge")
@@ -101,13 +103,13 @@ local intro = Main.Text(page)
 local note = Main.Text(page, "GameFontDisable")
 
 -- choosing: race icons, class icons, a name, Create
-local chooseHead = Main.Heading(page, "Choose your companion")
+local chooseHead = Main.Heading(page, T("Choose your companion"))
 local raceLabel = Main.Text(page, "GameFontNormalSmall", 60)
-raceLabel:SetText("Race")
+raceLabel:SetText(T("Race"))
 local classLabel = Main.Text(page, "GameFontNormalSmall", 60)
-classLabel:SetText("Class")
+classLabel:SetText(T("Class"))
 local nameLabel = Main.Text(page, "GameFontNormalSmall", 60)
-nameLabel:SetText("Name")
+nameLabel:SetText(T("Name"))
 local pick = { race = nil, class = nil }
 
 local function iconButton(size)
@@ -166,7 +168,7 @@ nameBox:SetMaxLetters(12)
 nameBox:SetScript("OnTextChanged", function(self) if self:IsVisible() and updateCreate then updateCreate() end end)
 nameBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 nameBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-local createBtn = Main.Button(page, "Create", 110, function()
+local createBtn = Main.Button(page, T("Create"), 110, function()
     local line = P.CreateLine(pick.race, pick.class, nameBox:GetText())
     if line then
         P.err = nil
@@ -183,15 +185,15 @@ local cardName = page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 cardName:SetPoint("TOPLEFT", cardIcon, "TOPRIGHT", 10, -2)
 local cardSub = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 cardSub:SetPoint("TOPLEFT", cardName, "BOTTOMLEFT", 0, -4)
-local summonBtn = Main.Button(page, "Summon", 100, function() command(".companion summon") end)
-local dismissBtn = Main.Button(page, "Dismiss", 100, function() command(".companion dismiss") end)
-local forgetBtn = Main.Button(page, "Forget...", 100, function()
+local summonBtn = Main.Button(page, T("Summon"), 100, function() command(".companion summon") end)
+local dismissBtn = Main.Button(page, T("Dismiss"), 100, function() command(".companion dismiss") end)
+local forgetBtn = Main.Button(page, T("Forget..."), 100, function()
     local d = P.data
-    Main.Confirm("COMPANION_FORGET", "Forget " .. (d and d.name or "your companion") .. "?\n\n"
-        .. "The bond is gone: it forgets you and every memory you share. You can choose a new companion afterwards.",
+    Main.Confirm("COMPANION_FORGET", TF("Forget %s?", d and d.name or T("your companion")) .. "\n\n"
+        .. T("The bond is gone: it forgets you and every memory you share. You can choose a new companion afterwards."),
         function() command(".companion forget") end)
 end)
-local memHead = Main.Heading(page, "Shared memories")
+local memHead = Main.Heading(page, T("Shared memories"))
 local MEM_ROWS = 8
 local memLines = {}
 for i = 1, MEM_ROWS do memLines[i] = Main.Text(page) end
@@ -227,10 +229,10 @@ local function iconRow(btns, ids, y, selected, getIcon, getName)
 end
 
 local function drawChoose()
-    title:SetText("Your companion")
+    title:SetText(T("Your companion"))
     flow.Put(title, 4)
-    intro:SetText(c(GREY, "One permanent companion: a real bot of your faction that fights at your side, "
-        .. "talks with you and remembers what you live through together. It is yours until you forget it."))
+    intro:SetText(c(GREY, T("One permanent companion: a real bot of your faction that fights at your side, "
+        .. "talks with you and remembers what you live through together. It is yours until you forget it.")))
     flow.Put(intro, 12)
     flow.Put(chooseHead, 10)
 
@@ -262,11 +264,11 @@ updateCreate = function()
     local line, why = P.CreateLine(pick.race, pick.class, nameBox:GetText())
     if line then createBtn:Enable() else createBtn:Disable() end
     if P.err then
-        whyNot:SetText(c(RED, P.err))
+        whyNot:SetText(c(RED, TS(P.err)))
     elseif line then
         local who = WLUI.RaceName(pick.race) .. " " .. WLUI.ClassName(pick.class)
-        local article = who:match("^[AEIOU]") and "An " or "A "
-        whyNot:SetText(c(GREY, article .. who .. " named ") .. c(WHITE, (nameBox:GetText():gsub("%s", ""))))
+        local name = nameBox:GetText():gsub("%s", "")
+        whyNot:SetText(CF(GREY, who:match("^[AEIOU]") and "An %s named %s" or "A %s named %s", who, c(WHITE, name)))
     else
         whyNot:SetText(c(GREY, why or ""))
     end
@@ -282,8 +284,8 @@ local function drawHas(d)
     cardIcon:Show()
     cardName:SetText("|cff" .. WLUI.ClassHex(d.class) .. d.name .. "|r")
     cardName:Show()
-    cardSub:SetText(c(GREY, "Level " .. d.level .. " " .. WLUI.RaceName(d.race) .. " " .. WLUI.ClassName(d.class)
-        .. "   -   ") .. (d.out and c(GREEN, "with you now") or c(GREY, "not summoned")))
+    cardSub:SetText(c(GREY, TF("Level %s", d.level) .. " " .. WLUI.RaceName(d.race) .. " " .. WLUI.ClassName(d.class)
+        .. "   -   ") .. (d.out and c(GREEN, T("with you now")) or c(GREY, T("not summoned"))))
     cardSub:Show()
     flow.Reset(-64)
     local y = flow.y
@@ -296,14 +298,14 @@ local function drawHas(d)
     local mem = P.memories
     local lines = {}
     if not mem then
-        lines[1] = c(GREY, "Asking the realm...")
+        lines[1] = c(GREY, T("Asking the realm..."))
     elseif #mem == 0 then
-        lines[1] = c(GREY, "No shared memories yet. Level up, fell a boss or fall in battle while it is "
-            .. "in your group, and it will remember.")
+        lines[1] = c(GREY, T("No shared memories yet. Level up, fell a boss or fall in battle while it is "
+            .. "in your group, and it will remember."))
     else
         for i = #mem, math.max(1, #mem - MEM_ROWS + 1), -1 do      -- newest first
             local m = mem[i]
-            local when = (m.ts > 0 and date) and date("%d %b %Y", m.ts) or ""
+            local when = WLUI.Day(m.ts) or ""
             lines[#lines + 1] = c(GOLD, when) .. (when ~= "" and "   " or "") .. m.text
         end
     end
@@ -318,9 +320,9 @@ local function draw()
     flow.Reset(-14)
     local d = P.data
     if not d then
-        title:SetText("Your companion")
+        title:SetText(T("Your companion"))
         flow.Put(title, 8)
-        note:SetText(P.off and "Companions are switched off on this realm." or Main.Waiting(P.askedAt, P.at) or "")
+        note:SetText(P.off and T("Companions are switched off on this realm.") or Main.Waiting(P.askedAt, P.at) or "")
         flow.Put(note, 0)
     elseif d.state == "has" then
         title:Hide()
@@ -371,3 +373,5 @@ SlashCmdList["WLCOMP"] = function(msg)
     end
     Main.Open("companion")
 end
+
+end)

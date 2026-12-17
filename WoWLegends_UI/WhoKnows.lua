@@ -12,6 +12,8 @@
 -- Test without the server:  /wlwho test
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, CF = WLUI.T, WLUI.TF, WLUI.CF
 local N = WLUI.Nemesis
 
 local K = {}
@@ -27,20 +29,20 @@ local function c(hex, text) return "|cff" .. hex .. tostring(text) .. "|r" end
 
 -- the game's own words for a bot's feeling
 local function warmthWord(w)
-    if w >= 40 then return "True friend", "4cff4c" end
-    if w >= 10 then return "Fond of you", "a8e88a" end
-    if w <= -40 then return "Deep grudge", "ff4a3a" end
-    if w <= -10 then return "Distrusts you", "ff9a5a" end
-    return "Neutral", GREY
+    if w >= 40 then return T("True friend"), "4cff4c" end
+    if w >= 10 then return T("Fond of you"), "a8e88a" end
+    if w <= -40 then return T("Deep grudge"), "ff4a3a" end
+    if w <= -10 then return T("Distrusts you"), "ff9a5a" end
+    return T("Neutral"), GREY
 end
 
 local function flagWords(fl)
     local out = {}
     if bit and bit.band then
-        if bit.band(fl, 1) > 0 then out[#out + 1] = "grouped" end
-        if bit.band(fl, 2) > 0 then out[#out + 1] = "dueled" end
-        if bit.band(fl, 4) > 0 then out[#out + 1] = c(RED, "it slew you") end
-        if bit.band(fl, 8) > 0 then out[#out + 1] = c(GREEN, "you slew it") end
+        if bit.band(fl, 1) > 0 then out[#out + 1] = T("grouped") end
+        if bit.band(fl, 2) > 0 then out[#out + 1] = T("dueled") end
+        if bit.band(fl, 4) > 0 then out[#out + 1] = c(RED, T("it slew you")) end
+        if bit.band(fl, 8) > 0 then out[#out + 1] = c(GREEN, T("you slew it")) end
     end
     return out
 end
@@ -88,7 +90,7 @@ end)
 
 -- ── The window ──────────────────────────────────────────────────────────────
 -- the Nemesis section of the WoW Legends window (MainFrame.lua)
-local win = WLUI.Main.Page("nemesis", { label = "Nemesis", icon = "Ability_Warrior_Rampage", order = 4, dark = true })
+local win = WLUI.Main.Page("nemesis", { label = T("Nemesis"), icon = "Ability_Warrior_Rampage", order = 4, dark = true })
 K.frame = win
 
 -- the nemesis card
@@ -96,7 +98,7 @@ local card = CreateFrame("Frame", nil, win)
 card:SetPoint("TOPLEFT", win, "TOPLEFT", 12, -12)
 card:SetPoint("TOPRIGHT", win, "TOPRIGHT", -12, -12)
 card:SetHeight(96)
-local cardHead = WLUI:Heading(card, "Your nemesis")
+local cardHead = WLUI:Heading(card, T("Your nemesis"))
 cardHead:SetPoint("TOPLEFT", card, "TOPLEFT", 2, 0)
 cardHead.line:SetWidth(W - 24 - 14 - cardHead:GetStringWidth())
 
@@ -123,7 +125,7 @@ nemNone:SetWidth(W - 40)
 nemNone:SetJustifyH("LEFT")
 
 -- the bots
-local listHead = WLUI:Heading(win, "Bots that remember you")
+local listHead = WLUI:Heading(win, T("Bots that remember you"))
 listHead.line:SetWidth(W - 28 - 6 - listHead:GetStringWidth())
 
 local scroll = CreateFrame("ScrollFrame", "WLUI_WhoKnowsScroll", win, "UIPanelScrollFrameTemplate")
@@ -175,10 +177,7 @@ local function row(i)
     return r
 end
 
-local function day(t)
-    if not t or t <= 0 then return nil end
-    return (date("%d %b %Y", t):gsub("^0", ""))
-end
+local day = WLUI.Day
 
 local function drawCard()
     local d = N.data
@@ -189,7 +188,7 @@ local function drawCard()
     card:Show()
     if d.state ~= "active" and d.state ~= "retired" then
         for _, o in ipairs({ classIcon, raceIcon, nemName, nemWhat, nemScore, nemNext }) do o:Hide() end
-        nemNone:SetText("No nemesis yet.")
+        nemNone:SetText(T("No nemesis yet."))
         nemNone:Show()
         card:SetHeight(44)
         return 44
@@ -210,18 +209,18 @@ local function drawCard()
     local retired = d.state == "retired"
     classIcon:SetDesaturated(retired)
     raceIcon:SetDesaturated(retired)
-    nemName:SetText(c(retired and GREY or RED, d.name) .. (d.online and c(GREEN, "  online") or ""))
-    nemWhat:SetText(c(GREY, "Level ") .. d.level .. " " .. WLUI.RaceName(d.race) .. " " .. c(WLUI.ClassHex(d.class), WLUI.ClassName(d.class)))
+    nemName:SetText(c(retired and GREY or RED, d.name) .. (d.online and c(GREEN, "  " .. T("online")) or ""))
+    nemWhat:SetText(CF(GREY, "Level %s", c(WHITE, d.level)) .. " " .. WLUI.RaceName(d.race) .. " " .. c(WLUI.ClassHex(d.class), WLUI.ClassName(d.class)))
     if retired then
-        nemScore:SetText(c(GREEN, "Beaten " .. d.wins .. "/" .. d.toRetire .. " - it gave up"))
-        nemNext:SetText(c(GREY, "It won " .. d.itsWins .. (d.itsWins == 1 and " time" or " times")))
+        nemScore:SetText(c(GREEN, TF("Beaten %s - it gave up", d.wins .. "/" .. d.toRetire)))
+        nemNext:SetText(c(GREY, TF(d.itsWins == 1 and "It won %s time" or "It won %s times", d.itsWins)))
     else
-        nemScore:SetText(c(WHITE, "Beaten " .. d.wins .. "/" .. d.toRetire) .. c(GREY, " - gives up at " .. d.toRetire))
-        local friends = d.friends == 0 and "comes alone next"
-            or d.friends == 1 and "brings a friend next"
-            or ("brings " .. d.friends .. " friends next")
-        nemNext:SetText(c(GREY, "It won " .. d.itsWins .. "  ·  " .. friends
-            .. (day(d.since) and ("  ·  since " .. day(d.since)) or "")))
+        nemScore:SetText(c(WHITE, TF("Beaten %s", d.wins .. "/" .. d.toRetire)) .. c(GREY, " - " .. TF("gives up at %s", d.toRetire)))
+        local friends = d.friends == 0 and T("comes alone next")
+            or d.friends == 1 and T("brings a friend next")
+            or TF("brings %s friends next", d.friends)
+        nemNext:SetText(c(GREY, TF("It won %s", d.itsWins) .. "  ·  " .. friends
+            .. (day(d.since) and ("  ·  " .. TF("since %s", day(d.since))) or "")))
     end
     card:SetHeight(84)
     return 84
@@ -242,13 +241,13 @@ render = function()
     if not list or #list == 0 then
         for _, r in ipairs(rows) do r:Hide() end
         if K.off then
-            empty:SetText("This realm has bot memory switched off.")
+            empty:SetText(T("This realm has bot memory switched off."))
         elseif list then
-            empty:SetText("No bot remembers you yet.")
+            empty:SetText(T("No bot remembers you yet."))
         elseif K.askedAt and GetTime() - K.askedAt > 4 then
-            empty:SetText("This realm doesn't support this window yet.")
+            empty:SetText(T("This realm doesn't support this window yet."))
         else
-            empty:SetText("Asking the realm...")
+            empty:SetText(T("Asking the realm..."))
         end
         empty:Show()
         foot:SetText("")
@@ -263,15 +262,15 @@ render = function()
         if tc then r.icon:SetTexCoord(tc[1], tc[2], tc[3], tc[4]) else r.icon:SetTexCoord(0, 1, 0, 1) end
         if b.nemesis then r.skull:Show() else r.skull:Hide() end
         r.name:SetText(c(WLUI.ClassHex(b.class), b.name) .. c(GREY, "  " .. b.level)
-            .. (b.nemesis and c(RED, "  nemesis") or ""))
+            .. (b.nemesis and c(RED, "  " .. T("nemesis")) or ""))
         local word, hex = warmthWord(b.warmth)
         r.feel:SetText(c(hex, word))
         local parts = {}
-        parts[#parts + 1] = "met " .. b.met .. (b.met == 1 and " time" or " times")
+        parts[#parts + 1] = TF(b.met == 1 and "met %s time" or "met %s times", b.met)
         if b.online then
-            parts[#parts + 1] = c(GREEN, "online") .. (b.zone ~= "" and (" in " .. b.zone) or "")
+            parts[#parts + 1] = c(GREEN, T("online")) .. (b.zone ~= "" and (" " .. TF("in %s", b.zone)) or "")
         else
-            parts[#parts + 1] = "seen " .. WLUI.Ago(b.ago) .. (b.zone ~= "" and (" in " .. b.zone) or "")
+            parts[#parts + 1] = TF("seen %s", WLUI.Ago(b.ago)) .. (b.zone ~= "" and (" " .. TF("in %s", b.zone)) or "")
         end
         for _, w in ipairs(flagWords(b.flags)) do parts[#parts + 1] = w end
         r.sub:SetText(c(GREY, table.concat(parts, c(GREY, "  ·  "))))
@@ -285,8 +284,8 @@ render = function()
     for i = #list + 1, #rows do rows[i]:Hide() end
     child:SetHeight(-y + 4)
     WLUI:FitScrollBar(scroll, child)
-    local more = K.known > #list and (#list .. " shown of " .. K.known .. " bots that have met you")
-        or (K.known == 1 and "1 bot has met you" or (K.known .. " bots have met you"))
+    local more = K.known > #list and TF("%s shown of %s bots that have met you", #list, K.known)
+        or TF(K.known == 1 and "%s bot has met you" or "%s bots have met you", K.known)
     foot:SetText(more)
 end
 K.Render = render
@@ -332,3 +331,5 @@ SlashCmdList["WLWHOKNOWS"] = function(msg)
         K.Toggle()
     end
 end
+
+end)

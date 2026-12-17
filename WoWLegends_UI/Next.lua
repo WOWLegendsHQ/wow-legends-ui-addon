@@ -12,6 +12,8 @@
 -- Test without the server:  /wlnext test [on|soon|off]
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF = WLUI.T, WLUI.TF
 
 local X = {}
 WLUI.Next = X
@@ -100,7 +102,7 @@ WLUI:RegisterPrefix(PREFIX, function(f, sender)
 end)
 
 -- ── Words shared by Home and Events ─────────────────────────────────────────
-local FACTION = { A = "Alliance", H = "Horde" }
+local FACTION = { A = T("Alliance"), H = T("Horde") }
 function X.FactionName(code) return FACTION[code] end
 
 -- One short line per event for the Home summary, or nil when it says nothing.
@@ -109,13 +111,13 @@ function X.BattlefrontLine()
     if not b or b.state == "off" then return nil end
     if b.state == "on" then
         local left = X.Left(b)
-        return "Battlefront in " .. (b.zone ~= "" and b.zone or "progress") .. " now"
-            .. (left and ("  -  " .. WLUI.Clock(left) .. " left") or "")
+        return (b.zone ~= "" and TF("Battlefront in %s now", b.zone) or T("Battlefront in progress now"))
+            .. (left and ("  -  " .. TF("%s left", WLUI.Clock(left))) or "")
     elseif b.state == "next" then
         local left = X.Left(b)
-        return left and ("Next battlefront in " .. WLUI.Clock(left)) or "Next battlefront: soon"
+        return left and TF("Next battlefront in %s", WLUI.Clock(left)) or T("Next battlefront: soon")
     end
-    return "Next battlefront: soon"
+    return T("Next battlefront: soon")
 end
 
 function X.TownRaidLine()
@@ -123,14 +125,14 @@ function X.TownRaidLine()
     if not t or t.state == "off" then return nil end
     local left = X.Left(t)
     if t.state == "warning" then
-        return (FACTION[t.attackers] or "Raiders") .. " march on " .. t.town
-            .. (left and ("  -  strikes in " .. WLUI.Clock(left)) or "")
+        return TF("%s march on %s", FACTION[t.attackers] or T("Raiders"), t.town)
+            .. (left and ("  -  " .. TF("strikes in %s", WLUI.Clock(left))) or "")
     elseif t.state == "on" then
-        return "Town raid on " .. t.town .. " now" .. (left and ("  -  " .. WLUI.Clock(left) .. " left") or "")
+        return TF("Town raid on %s now", t.town) .. (left and ("  -  " .. TF("%s left", WLUI.Clock(left))) or "")
     elseif t.state == "ghost" then
-        return t.town .. " fell: a ghost town for now"
+        return TF("%s fell: a ghost town for now", t.town)
     elseif t.state == "next" then
-        return left and ("Next town raid in " .. WLUI.Clock(left) .. " at the earliest") or "Next town raid: not rolled yet"
+        return left and TF("Next town raid in %s at the earliest", WLUI.Clock(left)) or T("Next town raid: not rolled yet")
     end
     return nil
 end
@@ -139,12 +141,12 @@ end
 function X.WorldPvpLine()
     local p = X.pvp
     if not p or p.mode == "off" then return nil end
-    if p.mode == "always" then return "World PvP is on everywhere" end
+    if p.mode == "always" then return T("World PvP is on everywhere") end
     local left = X.Left(p)
     if p.open then
-        return "World PvP is on now" .. (left and ("  -  " .. WLUI.Clock(left) .. " left") or "")
+        return T("World PvP is on now") .. (left and ("  -  " .. TF("%s left", WLUI.Clock(left))) or "")
     end
-    return left and ("Next World PvP window in " .. WLUI.Clock(left)) or "World PvP comes in timed windows"
+    return left and TF("Next World PvP window in %s", WLUI.Clock(left)) or T("World PvP comes in timed windows")
 end
 
 -- ── Test fakes ──────────────────────────────────────────────────────────────
@@ -177,3 +179,5 @@ SlashCmdList["WLNEXT"] = function(msg)
     end
     if WLUI.Main then WLUI.Main.Open("events") end
 end
+
+end)

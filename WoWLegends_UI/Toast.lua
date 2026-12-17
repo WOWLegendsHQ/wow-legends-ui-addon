@@ -7,6 +7,7 @@
 --               grey = bool, onClick = fn }
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
 local ACH = "Interface\\AchievementFrame\\"
 
 local toast = CreateFrame("Button", "WLUI_Toast", UIParent)
@@ -141,3 +142,5 @@ function WLUI:Toast(t)
     queue[#queue + 1] = t
     if not showing then showNext() end
 end
+
+end)

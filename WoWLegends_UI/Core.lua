@@ -110,11 +110,12 @@ end
 -- "3 min ago", "2 h ago", "5 days ago"
 function WLUI.Ago(secs)
     secs = tonumber(secs) or 0
-    if secs < 90 then return "just now" end
-    if secs < 5400 then return math.floor(secs / 60 + 0.5) .. " min ago" end
-    if secs < 129600 then return math.floor(secs / 3600 + 0.5) .. " h ago" end
+    local T, TF = WLUI.T, WLUI.TF
+    if secs < 90 then return T("just now") end
+    if secs < 5400 then return TF("%s min ago", math.floor(secs / 60 + 0.5)) end
+    if secs < 129600 then return TF("%s h ago", math.floor(secs / 3600 + 0.5)) end
     local d = math.floor(secs / 86400 + 0.5)
-    return d == 1 and "a day ago" or (d .. " days ago")
+    return TF(d == 1 and "a day ago" or "%s days ago", d)
 end
 
 -- 1234567 -> "1,234,567"
@@ -152,7 +153,15 @@ function WLUI:After(seconds, fn)
     clock:Show()
 end
 
--- Modules hook saved-variable load here: WLUI:OnLoad(fn).
+-- Every feature file is one module: WLUI:Module(fn). They run in the order of the
+-- TOC once the saved settings are loaded, because only then the chosen language
+-- is known and their texts are set while they build their windows.
+local modules = {}
+function WLUI:Module(fn)
+    modules[#modules + 1] = fn
+end
+
+-- Hooks that run after all modules: WLUI:OnLoad(fn).
 local loaders = {}
 function WLUI:OnLoad(fn)
     loaders[#loaders + 1] = fn
@@ -170,6 +179,10 @@ listener:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
         if a1 == addonName then
             WoWLegendsUI_DB = WoWLegendsUI_DB or {}
             WLUI.db = WoWLegendsUI_DB
+            WLUI.db.language = WLUI.db.language or "auto"
+            WLUI.InitLocale(WLUI.db.language)
+            -- one broken module must not take the others with it
+            for _, fn in ipairs(modules) do xpcall(fn, geterrorhandler()) end
             for _, fn in ipairs(loaders) do fn() end
         end
         return

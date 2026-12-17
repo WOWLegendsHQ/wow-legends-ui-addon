@@ -12,6 +12,8 @@
 -- its OnShow / OnHide mean "this section came on screen / went away".
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, G = WLUI.T, WLUI.G
 
 local Main = {}
 WLUI.Main = Main
@@ -299,15 +301,15 @@ end
 -- nil once it answered. askedAt = GetTime() of the first ask, at = of the answer.
 function Main.Waiting(askedAt, at)
     if at then return nil end
-    if askedAt and GetTime() - askedAt > 4 then return "This realm doesn't support this section yet." end
-    return "Asking the realm..."
+    if askedAt and GetTime() - askedAt > 4 then return T("This realm doesn't support this section yet.") end
+    return T("Asking the realm...")
 end
 
 -- A popup "Are you sure?" with Yes/No: Main.Confirm(key, text, onYes)
 function Main.Confirm(key, text, onYes)
     local name = "WLUI_CONFIRM_" .. key
     StaticPopupDialogs[name] = {
-        text = text, button1 = YES, button2 = NO,
+        text = text, button1 = G(YES, "Yes"), button2 = G(NO, "No"),
         OnAccept = function() onYes() end,
         timeout = 0, whileDead = 1, hideOnEscape = 1, showAlert = 1,
     }
@@ -342,11 +344,27 @@ function Main.Check(parent, name, label, onClick, tip)
     return cb
 end
 
+-- A text too long for its red button is drawn in the small font.
+function Main.FitButton(b)
+    local set = b.SetText
+    function b:SetText(text)
+        local function font(small)
+            self:SetNormalFontObject(small and GameFontNormalSmall or GameFontNormal)
+            self:SetHighlightFontObject(small and GameFontHighlightSmall or GameFontHighlight)
+            self:SetDisabledFontObject(small and GameFontDisableSmall or GameFontDisable)
+        end
+        font(false)
+        set(self, text)
+        if self:GetTextWidth() > self:GetWidth() - 14 then font(true) end
+    end
+end
+
 -- A standard red button.
 function Main.Button(parent, text, width, onClick)
     local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     b:SetWidth(width or 140)
     b:SetHeight(22)
+    Main.FitButton(b)
     b:SetText(text)
     b:SetScript("OnClick", onClick)
     return b
@@ -364,10 +382,17 @@ function WLUI.Money(copper)
     return table.concat(out, " ")
 end
 
--- /wlui [<section key>|button]
+-- /wlui [<section key>|button|lang <code>]
 SLASH_WLUI1 = "/wlui"
 SlashCmdList["WLUI"] = function(msg)
-    local cmd = ((msg or ""):match("^%s*(%S*)") or ""):lower()
+    local cmd, arg = (msg or ""):match("^%s*(%S*)%s*(%S*)")
+    cmd = (cmd or ""):lower()
+    if cmd == "lang" then
+        if arg == "" or not WLUI.SetLanguage(arg) then
+            WLUI:Print(WLUI.TF("usage: /wlui lang <code>. Installed: %s", "auto, " .. table.concat(WLUI.InstalledLocales(), ", ")))
+        end
+        return
+    end
     if cmd == "button" then
         if Main.ShowButton then Main.ShowButton() end
         return
@@ -375,3 +400,5 @@ SlashCmdList["WLUI"] = function(msg)
     if WLUI.db and WLUI.db.launcherHidden and Main.ShowButton then Main.ShowButton() end
     if pages[cmd] then Main.Open(cmd) else Main.Toggle() end
 end
+
+end)

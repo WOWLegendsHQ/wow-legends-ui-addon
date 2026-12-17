@@ -12,6 +12,8 @@
 -- Test without the server:  /wlnem test   /wlnem coming   /wlnem won|lost|gaveup
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, TF, G = WLUI.T, WLUI.TF, WLUI.G
 
 local N = {}
 WLUI.Nemesis = N
@@ -21,10 +23,10 @@ local ASK_GAP = 1.1
 
 -- ── Races and classes (ChrRaces / ChrClasses ids) ───────────────────────────
 local RACES = {
-    [1] = { "Human", "HUMAN" }, [2] = { "Orc", "ORC" }, [3] = { "Dwarf", "DWARF" },
-    [4] = { "Night Elf", "NIGHTELF" }, [5] = { "Undead", "SCOURGE" }, [6] = { "Tauren", "TAUREN" },
-    [7] = { "Gnome", "GNOME" }, [8] = { "Troll", "TROLL" }, [10] = { "Blood Elf", "BLOODELF" },
-    [11] = { "Draenei", "DRAENEI" },
+    [1] = { T("Human"), "HUMAN" }, [2] = { T("Orc"), "ORC" }, [3] = { T("Dwarf"), "DWARF" },
+    [4] = { T("Night Elf"), "NIGHTELF" }, [5] = { T("Undead"), "SCOURGE" }, [6] = { T("Tauren"), "TAUREN" },
+    [7] = { T("Gnome"), "GNOME" }, [8] = { T("Troll"), "TROLL" }, [10] = { T("Blood Elf"), "BLOODELF" },
+    [11] = { T("Draenei"), "DRAENEI" },
 }
 local RACE_TC = {   -- the male faces of UI-CharacterCreate-Races (3.3.5a)
     HUMAN = { 0, 0.125, 0, 0.25 }, DWARF = { 0.125, 0.25, 0, 0.25 }, GNOME = { 0.25, 0.375, 0, 0.25 },
@@ -45,16 +47,25 @@ local CLASS_TC = {
 }
 local RACE_TEX = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Races"
 local CLASS_TEX = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes"
+local CLIENT = LOCALIZED_CLASS_NAMES_MALE or {}
 local CLASS_NAME = {
-    WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest",
-    DEATHKNIGHT = "Death Knight", SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid",
+    WARRIOR = G(CLIENT.WARRIOR, "Warrior"),
+    PALADIN = G(CLIENT.PALADIN, "Paladin"),
+    HUNTER = G(CLIENT.HUNTER, "Hunter"),
+    ROGUE = G(CLIENT.ROGUE, "Rogue"),
+    PRIEST = G(CLIENT.PRIEST, "Priest"),
+    DEATHKNIGHT = G(CLIENT.DEATHKNIGHT, "Death Knight"),
+    SHAMAN = G(CLIENT.SHAMAN, "Shaman"),
+    MAGE = G(CLIENT.MAGE, "Mage"),
+    WARLOCK = G(CLIENT.WARLOCK, "Warlock"),
+    DRUID = G(CLIENT.DRUID, "Druid"),
 }
 
 function WLUI.RaceName(id) local r = RACES[tonumber(id) or 0]; return r and r[1] or "" end
 function WLUI.ClassName(id)
     local t = CLASSES[tonumber(id) or 0]
     if not t then return "" end
-    return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[t]) or CLASS_NAME[t]
+    return CLASS_NAME[t]
 end
 -- texture, { l, r, t, b } or nil
 function WLUI.RaceIcon(id)
@@ -125,7 +136,7 @@ local function onN(f)
     N.data = d
     -- a new nemesis has risen: none -> active, or another bot took the place
     if prev and d.state == "active" and (prev.state == "none" or (prev.state ~= "off" and prev.name ~= d.name)) then
-        toastOf("A new nemesis has risen", d.name, d)
+        toastOf(T("A new nemesis has risen"), d.name, d)
         PlaySound("RaidWarning")
     end
     notify()
@@ -133,10 +144,9 @@ end
 
 local function onComing(f)
     local name, friends = f[2] or "?", tonumber(f[3]) or 0
-    local text = "Your nemesis " .. name .. " is coming"
-    if friends == 1 then text = text .. " - with a friend!"
-    elseif friends > 1 then text = text .. " - with " .. friends .. " friends!"
-    else text = text .. "!" end
+    local text = TF("Your nemesis %s is coming!", name)
+    if friends == 1 then text = TF("Your nemesis %s is coming - with a friend!", name)
+    elseif friends > 1 then text = TF("Your nemesis %s is coming - with %s friends!", name, friends) end
     if RaidNotice_AddMessage and RaidWarningFrame then
         RaidNotice_AddMessage(RaidWarningFrame, text, ChatTypeInfo["RAID_WARNING"])
     end
@@ -149,11 +159,11 @@ local function onResult(f)
     local wins, toRetire = tonumber(f[4]) or 0, tonumber(f[5]) or 0
     local d = N.data
     if res == "W" then
-        toastOf("Nemesis beaten " .. wins .. "/" .. toRetire, name, d)
+        toastOf(TF("Nemesis beaten %s", wins .. "/" .. toRetire), name, d)
     elseif res == "L" then
-        toastOf("Your nemesis won", name, d, true)
+        toastOf(T("Your nemesis won"), name, d, true)
     elseif res == "T" then
-        toastOf("Your nemesis gave up for good", name, d)
+        toastOf(T("Your nemesis gave up for good"), name, d)
     end
 end
 
@@ -202,3 +212,5 @@ SlashCmdList["WLNEMESIS"] = function(msg)
         WLUI:Print("/wlnem test  ·  /wlnem coming  ·  /wlnem won|lost|gaveup|none   (the card: Who knows me)")
     end
 end
+
+end)

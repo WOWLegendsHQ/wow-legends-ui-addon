@@ -12,6 +12,8 @@
 -- bots, real players.  Test without the server: /wlmap test   /wlmap id
 
 local _, WLUI = ...
+WLUI:Module(function()      -- runs once the settings are loaded: the language is known then
+local T, CF = WLUI.T, WLUI.CF
 
 local PREFIX = "WLMAP"
 local ASK_EVERY = 10       -- seconds between questions while the map is open
@@ -52,10 +54,10 @@ local ICONS = {
 }
 
 local EVENT_NAMES = {
-    battlefront = "Faction Battlefront",
-    raid = "Town Raid",
-    townghost = "Fallen town",
-    hunter = "Bounty Hunter",
+    battlefront = T("Faction Battlefront"),
+    raid = T("Town Raid"),
+    townghost = T("Fallen town"),
+    hunter = T("Bounty Hunter"),
 }
 
 local function clockText(secs)
@@ -81,31 +83,31 @@ local function showTip(pin)
         t:Show()
         return
     end
-    local who = m.isBot and c(GREY, "Bot") or c(GREEN, "Player")
+    local who = m.isBot and c(GREY, T("Bot")) or c(GREEN, T("Player"))
     if m.kind == "EVT" then
         local ek, secs, pct = strsplit(",", m.extra or "")
         t:AddLine(c(GOLD, m.name))
-        t:AddLine(EVENT_NAMES[(ek or ""):lower()] or ek or "World event", 1, 1, 1)
+        t:AddLine(EVENT_NAMES[(ek or ""):lower()] or ek or T("World event"), 1, 1, 1)
         secs = tonumber(secs)
         if secs then
             local left = secs - (GetTime() - m.at)
-            t:AddLine(c(GREY, "Ends in ") .. c(WHITE, clockText(left)))
+            t:AddLine(CF(GREY, "Ends in %s", c(WHITE, clockText(left))))
         end
         pct = tonumber(pct)
         if pct then
-            t:AddLine(c(ALLIANCE, "Alliance " .. pct .. "%") .. c(GREY, "  ·  ") .. c(HORDE, "Horde " .. (100 - pct) .. "%"))
+            t:AddLine(c(ALLIANCE, T("Alliance") .. " " .. pct .. "%") .. c(GREY, "  ·  ") .. c(HORDE, T("Horde") .. " " .. (100 - pct) .. "%"))
         end
     elseif m.kind == "CAMP" then
-        t:AddLine(c(GOLD, "Warband Camp"))
+        t:AddLine(c(GOLD, T("Warband Camp")))
         t:AddLine(m.name, 1, 1, 1)
     elseif m.kind == "WANTED" then
-        t:AddLine(c(RED, "Most wanted"))
+        t:AddLine(c(RED, T("Most wanted")))
         t:AddLine(m.name .. "  " .. who, 1, 1, 1)
         if m.extra and m.extra ~= "" then
-            t:AddLine(c(GREY, "Wanted level ") .. c(WHITE, m.extra))
+            t:AddLine(CF(GREY, "Wanted level %s", c(WHITE, m.extra)))
         end
         if pin.GetObjectType and pin:GetObjectType() == "Button" and not pin.isRow then
-            t:AddLine(c(GREY, "Click for the full list"))
+            t:AddLine(c(GREY, T("Click for the full list")))
         end
     end
     t:Show()
@@ -314,14 +316,14 @@ UIDropDownMenu_Initialize(menu, function()
     local head = UIDropDownMenu_CreateInfo()
     head.text, head.isTitle, head.notCheckable = "WoW Legends", 1, 1
     UIDropDownMenu_AddButton(head)
-    add("World events", "EVT")
-    add("Warband camps", "CAMP")
-    add("Most wanted", "WANTED")
+    add(T("World events"), "EVT")
+    add(T("Warband camps"), "CAMP")
+    add(T("Most wanted"), "WANTED")
     local sep = UIDropDownMenu_CreateInfo()
-    sep.text, sep.isTitle, sep.notCheckable = "Show", 1, 1
+    sep.text, sep.isTitle, sep.notCheckable = T("Show"), 1, 1
     UIDropDownMenu_AddButton(sep)
-    add("Bots", "bots")
-    add("Real players", "players")
+    add(T("Bots"), "bots")
+    add(T("Real players"), "players")
 end, "MENU")
 
 local button = CreateFrame("Button", nil, WorldMapButton)
@@ -474,3 +476,4 @@ SlashCmdList["WLMAP"] = function(msg)
     end
 end
 
+end)
