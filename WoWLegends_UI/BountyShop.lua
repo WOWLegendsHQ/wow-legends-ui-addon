@@ -165,6 +165,7 @@ local function row(i)
     r.buy:SetWidth(54)
     r.buy:SetHeight(20)
     r.buy:SetPoint("TOPRIGHT", r, "TOPRIGHT", -2, -2)
+    WLUI.Main.FitButton(r.buy)
     r.buy:SetText(T("Buy"))
     if r.buy.SetMotionScriptsWhileDisabled then r.buy:SetMotionScriptsWhileDisabled(true) end
     r.buy:SetScript("OnEnter", function(self)

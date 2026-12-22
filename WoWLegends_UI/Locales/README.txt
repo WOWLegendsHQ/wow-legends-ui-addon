@@ -26,7 +26,8 @@ Good to know
 - Keep every %s, in the same order, and keep \n (a new line). Do not use | in your text.
 - Do not translate commands ($lfg, .dkskip, /wlui).
 - Keep the names of buttons short. Long ones are drawn in a smaller font.
-- Russian, Korean and Chinese letters need a game client in that language.
+- Korean and Chinese letters need a game client in that language. Russian does not:
+  on another client the addon draws it with the chat font, which has the letters.
 - The last group in the file is what the realm itself sends (camp props,
   dungeons, the bounty clerk's notes). Anything else from the realm stays English.
 - An update of the addon can delete your file. Keep a copy, and send it to us:

@@ -113,9 +113,9 @@ A feature that your realm has switched off says so in its section.
 
 ## Languages
 
-**English** and **German** are included. The addon follows your game client; the button at the top right of the Home section (or `/wlui lang deDE`) picks another one.
+**English**, **Spanish**, **German** and **Russian** are included. The addon follows your game client (a Latin American client gets the Spanish texts); the button at the top right of the Home section (or `/wlui lang esES`, `deDE`, `ruRU`) picks another one. Russian does not need a Russian client: on any other one the addon draws it with the chat font, which has the letters.
 
-Want it in your language? Copy [`Locales/enUS.lua`](WoWLegends_UI/Locales/enUS.lua), rename the copy (e.g. `frFR.lua`), translate the right-hand side and restart the game. Nothing else has to be changed, and whatever you leave out stays English. The steps are in [`Locales/README.txt`](WoWLegends_UI/Locales/README.txt). Send us your file and we ship it with your name.
+Any other language can be added with one more file: copy [`Locales/enUS.lua`](WoWLegends_UI/Locales/enUS.lua), rename the copy (e.g. `frFR.lua`), translate the right-hand side and restart the game. Nothing else has to be changed, and whatever you leave out stays English. The steps are in [`Locales/README.txt`](WoWLegends_UI/Locales/README.txt). Send us your file and we ship it with your name.
 
 Commands stay English, and so do names and sentences that come from the realm itself and are not in the file.
 

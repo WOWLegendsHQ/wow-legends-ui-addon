@@ -13,6 +13,7 @@ local _, WLUI = ...
 -- The language codes of the 3.3.5a client. All are listed in the TOC, so a new
 -- translation only has to be put into Locales\ under its code.
 WLUI.localeNames = { enUS = "English", deDE = "Deutsch" }
+local LATIN = { ruRU = "Russian" }
 local ALIAS = { enGB = "enUS", esMX = "esES", esES = "esMX" }
 
 local loaded = {}        -- code -> strings
@@ -112,7 +113,8 @@ function WLUI.SetLanguage(choice)
         OnAccept = function() ReloadUI() end,
         timeout = 0, whileDead = 1, hideOnEscape = 1,
     }
-    StaticPopup_Show("WLUI_RELOAD")
+    local show = WLUI.ShowPopup or StaticPopup_Show
+    show("WLUI_RELOAD")
     return true
 end
 
@@ -120,14 +122,15 @@ end
 function WLUI.LanguageLabel()
     local code = WLUI.db and WLUI.db.language or "auto"
     if code == "auto" or not loaded[code] then return T("Language: auto") end
-    return WLUI.localeNames[code]
+    -- "Русский" needs its font, and that one comes with the reload
+    return WLUI.CanShow(code) and WLUI.localeNames[code] or LATIN[code] or code
 end
 
 -- The entries of the language menu. onPick runs after a choice.
 function WLUI.LanguageMenu(onPick)
     local now = WLUI.db and WLUI.db.language or "auto"
     local function entry(text, code)
-        return { text = text, checked = now == code, func = function()
+        return { text = text, checked = now == code, fontObject = WLUI.NameFont(code), func = function()
             WLUI.SetLanguage(code)
             if onPick then onPick() end
         end }

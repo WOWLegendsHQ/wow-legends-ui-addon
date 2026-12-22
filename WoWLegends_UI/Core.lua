@@ -181,8 +181,13 @@ listener:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
             WLUI.db = WoWLegendsUI_DB
             WLUI.db.language = WLUI.db.language or "auto"
             WLUI.InitLocale(WLUI.db.language)
+            -- set when the language needs another font than the client's (Fonts.lua)
+            local env = WLUI.FontEnv()
             -- one broken module must not take the others with it
-            for _, fn in ipairs(modules) do xpcall(fn, geterrorhandler()) end
+            for _, fn in ipairs(modules) do
+                if env then setfenv(fn, env) end
+                xpcall(fn, geterrorhandler())
+            end
             for _, fn in ipairs(loaders) do fn() end
         end
         return
